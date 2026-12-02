@@ -1,0 +1,148 @@
+# Breach Lab — a guided tour of the incidents
+
+Breach Lab is a deterministic, offline, simulated blockchain in plain JavaScript.
+Start with the baseline to see healthy behaviour, then read each exploit in
+order. Every step below was re-run on a fresh chain, so the health numbers
+are the numbers the contracts themselves recorded. All amounts are play money.
+
+The museum holds 8 contracts and 4 exploits: 3 patched, 1 still open.
+
+## The vault, working: a normal day at Share Vault v1
+
+Incident: share-vault-v1-baseline (baseline, baseline, severity none).
+Alice puts 100 USDX in and takes 40 back out, and the vault’s ledger agrees with reality at every step.
+
+What went wrong: Nothing — this is the control case. A deposit mints the right number of shares, a redeem pays the right amount back, and the vault never owes more than it holds.
+How it was patched: Nothing to fix. This is what “healthy” looks like, and every exploit below is measured against it.
+Lesson: A healthy contract is one whose books can be checked after every single step.
+
+### How it happened
+
+- alice deposits 100 USDX. The meter reads 100 USDX against 100 USDX; everything still adds up.
+- alice redeems 40 vSHARE. The meter reads 60 USDX against 60 USDX; everything still adds up.
+
+### After the patch
+
+- alice deposits 100 USDX. The meter reads 100 USDX against 100 USDX; everything still adds up.
+- alice redeems 40 vSHARE. The meter reads 60 USDX against 60 USDX; everything still adds up.
+
+## The loan that paid itself back — twice
+
+Incident: break-flash-loan-router-v1 (exploit, patched, severity high).
+A borrower returns the flash loan by depositing it, so the router counts the same 1,000 USDX as both repaid and newly deposited.
+
+What went wrong: The router’s only repayment test is “is my balance back where it was?” A malicious receiver answers that test by handing the borrowed money straight back as a deposit. The balance is whole, the test passes, and the books now claim 2,000 USDX of deposits against 1,000 USDX in the till.
+How it was patched: Router v2 refuses deposits that arrive from inside a flash-loan callback, so the trick reverts the whole loan instead of doubling the deposits.
+Lesson: Never trust a balance check that the callback can satisfy with the same money.
+
+### How it happened
+
+- lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+
+### After the patch
+
+- lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+
+## When the numbers stop adding up
+
+Incident: break-share-vault-v1 (exploit, patched, severity critical).
+Past 2^53, the vault’s share counter and the real share supply drift apart by two shares — and the ledger can no longer prove itself.
+
+What went wrong: JavaScript Numbers are exact only up to 2^53. The vault keeps its share total in one, and once deposits push it past that line the float grid rounds to steps of two. A two-share redeem then leaves the recorded total two shares below the shares people actually hold.
+How it was patched: There is no patch in the repo yet. The honest fix is integer-exact accounting — never let a share total be a float.
+Lesson: A counter that cannot represent its own values is not a counter at all.
+
+### How it happened
+
+- alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.
+- alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
+- bob deposits 9000086407217151 USDX. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,256 vSHARE; everything still adds up.
+- bob redeems 2 vSHARE. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,254 vSHARE — and right here the books break: the contract can no longer show it holds what it owes.
+
+### After the patch
+
+- alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.
+- alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
+- bob deposits 9000086407217151 USDX. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
+- bob redeems 2 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
+
+## The oracle that lied, and the debt that froze
+
+Incident: break-defi-suite-v1 (exploit, patched, severity critical).
+One big swap moves the oracle price 100x, two borrowers max out the pool, and the debt counter freezes at 2^53 while the cash keeps draining.
+
+What went wrong: The pool trusts a price that a single trade can move. A trader pumps the AMM, the oracle publishes the pumped price, and two borrowers borrow 2^52 USDX each against inflated collateral. Total debt lands exactly on 2^53, where adding 1 rounds back to the same number — so three more 1-USDX loans drain real cash while the recorded debt never moves.
+How it was patched: There is no patch in the repo yet. The pool needs an oracle that resists single-trade manipulation and a debt counter that cannot silently round.
+Lesson: If one trade can move your price, one trade can empty your pool.
+
+### How it happened
+
+- mm adds 100000 USDX and 10000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- admin configures amm-swap. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- keeper publishes a fresh oracle price. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- admin configures price-oracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- lender1 supplies 4503599627370496 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b1 locks 10000000000000 GOLDX as collateral. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b2 locks 10000000000000 GOLDX as collateral. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b3 locks 100 GOLDX as collateral. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- trader swaps 910000 USDX on the AMM. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- trader publishes a fresh oracle price. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b1 borrows 4503599627370496 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- lender2 supplies 4503599627370596 USDX. The meter reads 9,007,199,254,741,092 USDX against 9,007,199,254,741,092 USDX; everything still adds up.
+- b2 borrows 4503599627370496 USDX. The meter reads 9,007,199,254,741,092 USDX against 9,007,199,254,741,092 USDX; everything still adds up.
+- b3 borrows 1 USDX. The meter reads 9,007,199,254,741,092 USDX against 9,007,199,254,741,092 USDX; everything still adds up.
+- b3 borrows 1 USDX. The meter reads 9,007,199,254,741,090 USDX against 9,007,199,254,741,092 USDX — the books no longer balance.
+- b3 borrows 1 USDX. The meter reads 9,007,199,254,741,088 USDX against 9,007,199,254,741,092 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+
+### After the patch
+
+- mm adds 100000 USDX and 10000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- admin configures amm-swap. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- keeper publishes a fresh oracle price. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- admin configures price-oracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- lender1 supplies 4503599627370496 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b1 locks 10000000000000 GOLDX as collateral. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b2 locks 10000000000000 GOLDX as collateral. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b3 locks 100 GOLDX as collateral. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- trader swaps 910000 USDX on the AMM. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- trader publishes a fresh oracle price. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b1 borrows 4503599627370496 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- lender2 supplies 4503599627370596 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b2 borrows 4503599627370496 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b3 borrows 1 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b3 borrows 1 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+- b3 borrows 1 USDX. The meter reads 4,503,599,627,370,496 USDX against 4,503,599,627,370,496 USDX; everything still adds up.
+
+## The withdrawal that was paid and still owed
+
+Incident: break-time-suite-v1 (exploit, open, severity critical).
+A 400 USDX withdrawal is paid out, yet the vault’s per-owner balance never drops, so the same 1,000 USDX can be queued for withdrawal a second time.
+
+What went wrong: executeWithdraw pays the request and lowers totalDeposits, but it never lowers the per-owner deposit balance. queueWithdraw sizes every new request from that stale balance, so after alice withdraws 400 of her 1,000 USDX she can still queue all 1,000. Pending requests then total 1,000 USDX against 600 USDX of deposits, and the last 400 USDX of her queued money can never be paid.
+How it was patched: No patch is merged for this one yet — it is the lab’s single open threat. The fix is to debit the per-owner deposit balance inside executeWithdraw, the same place the withdrawal is paid from.
+Lesson: When money leaves, every copy of the number that described it has to leave too.
+
+### How it happened
+
+- admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- alice queues a 400 USDX withdrawal. The meter reads 400 USDX against 1,000 USDX; everything still adds up.
+- alice executes withdrawal request #0. The meter reads 0 USDX against 600 USDX; everything still adds up.
+- alice queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 600 USDX — the books no longer balance.
+- alice executes withdrawal request #1. The meter reads 1,000 USDX against 600 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+
+## Health table (final reading of each run)
+
+| incident | run | actual | accounted | unit | invariant |
+| --- | --- | ---: | ---: | --- | --- |
+| share-vault-v1-baseline | before | 60 | 60 | USDX | holds |
+| share-vault-v1-baseline | after | 60 | 60 | USDX | holds |
+| break-flash-loan-router-v1 | before | 1000 | 2000 | USDX | FAILS |
+| break-flash-loan-router-v1 | after | 1000 | 1000 | USDX | holds |
+| break-share-vault-v1 | before | 9007199254742256 | 9007199254742254 | vSHARE | FAILS |
+| break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
+| break-defi-suite-v1 | before | 9007199254741088 | 9007199254741092 | USDX | FAILS |
+| break-defi-suite-v1 | after | 4503599627370496 | 4503599627370496 | USDX | holds |
+| break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |

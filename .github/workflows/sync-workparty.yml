@@ -1,0 +1,31 @@
+name: Sync from Workparty
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pull latest main from Workparty and regenerate manifest + agent bundle
+        run: node scripts/sync-from-workparty.mjs
+      - name: Commit and push if changed
+        run: |
+          git config user.name "breach-lab-sync[bot]"
+          git config user.email "breach-lab-sync[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync latest main from Workparty breach-lab"
+            git push
+          else
+            echo "Already up to date."
+          fi
