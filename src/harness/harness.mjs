@@ -89,3 +89,32 @@ export function runPatch(patch) {
 
   return { ok: blocked && normalOk, results, transactions: chain.trace };
 }
+
+/**
+ * Compatibility wrapper matching the v3 patch check contract:
+ * replays `exploit` against `patched` (or `target`) and verifies normalUse().
+ */
+export function verifyPatch({ exploit, patched, target }) {
+  const resolved = patched ?? target;
+  const address = addressOf(exploit);
+  const { chain, results } = replay(exploit, resolved, address);
+  const exploitBlocked = results.every((r) => r.ok === true);
+
+  let normalUseOk = false;
+  try {
+    const fresh = createChain();
+    fresh.deploy(address, resolved.contract);
+    resolved.normalUse(fresh, address);
+    normalUseOk = checkInvariants({ state: fresh.state, address }, resolved.invariants).every((r) => r.ok === true);
+  } catch {
+    normalUseOk = false;
+  }
+
+  return {
+    ok: exploitBlocked && normalUseOk,
+    exploitBlocked,
+    normalUseOk,
+    results,
+    transactions: chain.trace,
+  };
+}

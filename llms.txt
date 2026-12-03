@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 11 contracts and 7 exploits: 4 patched, 3 still open.
+The museum holds 13 contracts and 8 exploits: 6 patched, 2 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -25,6 +25,25 @@ Lesson: A healthy contract is one whose books can be checked after every single 
 
 - alice deposits 100 USDX. The meter reads 100 USDX against 100 USDX; everything still adds up.
 - alice redeems 40 vSHARE. The meter reads 60 USDX against 60 USDX; everything still adds up.
+
+## amm-swap v2 broken by break-amm-swap-v2
+
+Incident: break-amm-swap-v2 (exploit, patched, severity high).
+amm-swap v2 broken by break-amm-swap-v2 — break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
+
+What went wrong: break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+
+### After the patch
+
+- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 
 ## The oracle that lied, and the debt that froze
 
@@ -142,19 +161,30 @@ Lesson: When money leaves, every copy of the number that described it has to lea
 - alice queues a 1000 USDX withdrawal. The meter reads 0 USDX against 600 USDX; everything still adds up.
 - alice executes withdrawal request #1. The meter reads 0 USDX against 600 USDX; everything still adds up.
 
-## amm-swap v2 broken by break-amm-swap-v2
+## timelock-vault v2 broken by break-timelock-vault-v2-inherited-key
 
-Incident: break-amm-swap-v2 (exploit, open, severity critical).
-amm-swap v2 broken by break-amm-swap-v2 — break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
+Incident: break-timelock-vault-v2-inherited-key (exploit, patched, severity high).
+timelock-vault v2 broken by break-timelock-vault-v2-inherited-key — break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
 
-What went wrong: break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
-How it was patched: No patch exists in the repo yet.
+What went wrong: break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
 Lesson: Read the trace: the numbers tell the story.
 
 ### How it happened
 
-- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- constructor executes withdrawal request #0. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 0 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+
+### After the patch
+
+- admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- constructor executes withdrawal request #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 
 ## governance-treasury v2 broken by break-governance-treasury-v2-self-deposit
 
@@ -170,22 +200,19 @@ Lesson: Read the trace: the numbers tell the story.
 - governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 - governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 
-## timelock-vault v2 broken by break-timelock-vault-v2-inherited-key
+## lending-pool v2 broken by break-lending-pool-v2-self-supply
 
-Incident: break-timelock-vault-v2-inherited-key (exploit, open, severity critical).
-timelock-vault v2 broken by break-timelock-vault-v2-inherited-key — break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
+Incident: break-lending-pool-v2-self-supply (exploit, open, severity critical).
+lending-pool v2 broken by break-lending-pool-v2-self-supply — break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
 
-What went wrong: break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
+What went wrong: break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
 How it was patched: No patch exists in the repo yet.
 Lesson: Read the trace: the numbers tell the story.
 
 ### How it happened
 
-- admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
-- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- constructor executes withdrawal request #0. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 0 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.
 
 ## Health table (final reading of each run)
 
@@ -193,6 +220,8 @@ Lesson: Read the trace: the numbers tell the story.
 | --- | --- | ---: | ---: | --- | --- |
 | share-vault-v1-baseline | before | 60 | 60 | USDX | holds |
 | share-vault-v1-baseline | after | 60 | 60 | USDX | holds |
+| break-amm-swap-v2 | before | 1000 | 0 | USDX | holds |
+| break-amm-swap-v2 | after | 1000 | 0 | USDX | holds |
 | break-defi-suite-v1 | before | 9007199254741088 | 9007199254741092 | USDX | FAILS |
 | break-defi-suite-v1 | after | 4503599627370496 | 4503599627370496 | USDX | holds |
 | break-flash-loan-router-v1 | before | 1000 | 2000 | USDX | FAILS |
@@ -201,6 +230,7 @@ Lesson: Read the trace: the numbers tell the story.
 | break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
 | break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
-| break-amm-swap-v2 | before | 1000 | 0 | USDX | holds |
-| break-governance-treasury-v2-self-deposit | before | 1000 | 0 | USDX | holds |
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
+| break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
+| break-governance-treasury-v2-self-deposit | before | 1000 | 0 | USDX | holds |
+| break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |

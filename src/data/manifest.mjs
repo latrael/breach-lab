@@ -9,9 +9,10 @@ export const contracts = [
     "id": "amm-swap",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "AMM Swap",
       "summary": "Constant-product pool that swaps USDX for GOLDX, issues LP shares and charges a swap fee.",
@@ -29,6 +30,19 @@ export const contracts = [
       "title": "Bonding Curve",
       "summary": "Linear bonding curve that mints CURVE tokens against a USDX reserve at a price rising with supply, with exact reserve accounting.",
       "category": "exchange",
+      "dependsOn": []
+    }
+  },
+  {
+    "id": "covered-options",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Covered Options",
+      "summary": "Physically-settled European call and put options desk for GOLDX/USDX with full collateral escrow, partial exercise, transferability, and permissionless expiry settlement.",
+      "category": "derivatives",
       "dependsOn": []
     }
   },
@@ -118,6 +132,19 @@ export const contracts = [
     }
   },
   {
+    "id": "sealed-bid-auction",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Sealed-Bid Auction",
+      "summary": "Commit/reveal sealed-bid auction: bidders lock a USDX deposit behind a hash commitment, reveal bid and salt in a later window, and settlement pays the highest bid meeting the reserve to the seller while refunding every other deposit in full.",
+      "category": "auction",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "share-vault",
     "versions": [
       "v1",
@@ -135,9 +162,10 @@ export const contracts = [
     "id": "timelock-vault",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Timelock Vault",
       "summary": "Holds USDX and pays a withdrawal only after it is queued and its delay has passed on the engine clock.",
@@ -188,6 +216,12 @@ export const exploits = [
     "invariant": "assets-backed"
   },
   {
+    "id": "break-lending-pool-v2-self-supply",
+    "contract": "lending-pool",
+    "version": "v2",
+    "invariant": "cash-covers-supply"
+  },
+  {
     "id": "break-share-vault-v1",
     "contract": "share-vault",
     "version": "v1",
@@ -208,6 +242,12 @@ export const exploits = [
 ];
 
 export const patches = [
+  {
+    "id": "patch-amm-swap-v3",
+    "exploit": "break-amm-swap-v2",
+    "contract": "amm-swap",
+    "version": "v3"
+  },
   {
     "id": "patch-flash-loan-router-v2",
     "exploit": "break-flash-loan-router-v1",
@@ -231,5 +271,11 @@ export const patches = [
     "exploit": "break-time-suite-v1",
     "contract": "timelock-vault",
     "version": "v2"
+  },
+  {
+    "id": "patch-timelock-vault-v3",
+    "exploit": "break-timelock-vault-v2-inherited-key",
+    "contract": "timelock-vault",
+    "version": "v3"
   }
 ];
