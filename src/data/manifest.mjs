@@ -182,6 +182,12 @@ export const exploits = [
     "invariant": "reserves-cover-deposits"
   },
   {
+    "id": "break-governance-treasury-v2-self-deposit",
+    "contract": "governance-treasury",
+    "version": "v2",
+    "invariant": "assets-backed"
+  },
+  {
     "id": "break-share-vault-v1",
     "contract": "share-vault",
     "version": "v1",

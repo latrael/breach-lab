@@ -2852,6 +2852,134 @@
       }
     },
     {
+      "id": "break-governance-treasury-v2-self-deposit",
+      "kind": "exploit",
+      "status": "open",
+      "title": "governance-treasury v2 broken by break-governance-treasury-v2-self-deposit",
+      "tldr": "governance-treasury v2 broken by break-governance-treasury-v2-self-deposit — break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invar",
+      "whatWentWrong": "break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "governance-treasury",
+            "to": "governance-treasury",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "governance-treasury",
+                "token": "vGOV:governance-treasury",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "governance-treasury",
+                "to": "governance-treasury",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "governance-treasury",
+                    "token": "vGOV:governance-treasury",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "governance-treasury",
+            "to": "governance-treasury",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "governance-treasury",
+                "token": "vGOV:governance-treasury",
+                "before": 1000,
+                "after": 2000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "governance-treasury",
+                "to": "governance-treasury",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "governance-treasury",
+                    "token": "vGOV:governance-treasury",
+                    "before": 1000,
+                    "after": 2000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "governance-treasury",
+            "action": "governance-treasury deposits 1000 USDX",
+            "caption": "governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "governance-treasury",
+            "action": "governance-treasury deposits 1000 USDX",
+            "caption": "governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-share-vault-v1",
       "kind": "exploit",
       "status": "patched",
@@ -4281,8 +4409,8 @@
   ],
   "summaryStats": {
     "contracts": 11,
-    "exploits": 6,
+    "exploits": 7,
     "patched": 4,
-    "open": 2
+    "open": 3
   }
 }
