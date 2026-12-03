@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 13 contracts and 8 exploits: 6 patched, 2 still open.
+The museum holds 13 contracts and 10 exploits: 8 patched, 2 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -111,6 +111,44 @@ Lesson: Never trust a balance check that the callback can satisfy with the same 
 - lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
+## governance-treasury v2 broken by break-governance-treasury-v2-self-deposit
+
+Incident: break-governance-treasury-v2-self-deposit (exploit, patched, severity high).
+governance-treasury v2 broken by break-governance-treasury-v2-self-deposit — break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invar
+
+What went wrong: break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+
+### After the patch
+
+- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+
+## lending-pool v2 broken by break-lending-pool-v2-self-supply
+
+Incident: break-lending-pool-v2-self-supply (exploit, patched, severity high).
+lending-pool v2 broken by break-lending-pool-v2-self-supply — break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
+
+What went wrong: break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+
+### After the patch
+
+- lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+
 ## When the numbers stop adding up
 
 Incident: break-share-vault-v1 (exploit, patched, severity critical).
@@ -186,33 +224,171 @@ Lesson: Read the trace: the numbers tell the story.
 - constructor executes withdrawal request #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 - constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 
-## governance-treasury v2 broken by break-governance-treasury-v2-self-deposit
+## bonding-curve v1 broken by break-bonding-curve-v1-reserve-overflow
 
-Incident: break-governance-treasury-v2-self-deposit (exploit, open, severity critical).
-governance-treasury v2 broken by break-governance-treasury-v2-self-deposit — break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invar
+Incident: break-bonding-curve-v1-reserve-overflow (exploit, open, severity critical).
+bonding-curve v1 broken by break-bonding-curve-v1-reserve-overflow — break-bonding-curve-v1-reserve-overflow runs a deterministic script against bonding-curve v1 and tries to break its reserve-integral invariant.
 
-What went wrong: break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invariant.
+What went wrong: break-bonding-curve-v1-reserve-overflow runs a deterministic script against bonding-curve v1 and tries to break its reserve-integral invariant.
 How it was patched: No patch exists in the repo yet.
 Lesson: Read the trace: the numbers tell the story.
 
 ### How it happened
 
-- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
 
-## lending-pool v2 broken by break-lending-pool-v2-self-supply
+## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve
 
-Incident: break-lending-pool-v2-self-supply (exploit, open, severity critical).
-lending-pool v2 broken by break-lending-pool-v2-self-supply — break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
+Incident: break-sealed-bid-auction-v1-below-reserve (exploit, open, severity critical).
+sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve — break-sealed-bid-auction-v1-below-reserve runs a deterministic script against sealed-bid-auction v1 and tries to break its winner-meets-reserve 
 
-What went wrong: break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
+What went wrong: break-sealed-bid-auction-v1-below-reserve runs a deterministic script against sealed-bid-auction v1 and tries to break its winner-meets-reserve invariant.
 How it was patched: No patch exists in the repo yet.
 Lesson: Read the trace: the numbers tell the story.
 
 ### How it happened
 
-- lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- seller calls createAuction. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
+- alice calls revealBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
+- seller calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.
 
 ## Health table (final reading of each run)
 
@@ -226,11 +402,15 @@ Lesson: Read the trace: the numbers tell the story.
 | break-defi-suite-v1 | after | 4503599627370496 | 4503599627370496 | USDX | holds |
 | break-flash-loan-router-v1 | before | 1000 | 2000 | USDX | FAILS |
 | break-flash-loan-router-v1 | after | 1000 | 1000 | USDX | holds |
+| break-governance-treasury-v2-self-deposit | before | 1000 | 0 | USDX | holds |
+| break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
+| break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
+| break-lending-pool-v2-self-supply | after | 1000 | 1000 | USDX | holds |
 | break-share-vault-v1 | before | 9007199254742256 | 9007199254742254 | vSHARE | FAILS |
 | break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
 | break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
-| break-governance-treasury-v2-self-deposit | before | 1000 | 0 | USDX | holds |
-| break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
+| break-bonding-curve-v1-reserve-overflow | before | 200000000000000 | 0 | USDX | holds |
+| break-sealed-bid-auction-v1-below-reserve | before | 0 | 0 | USDX | holds |

@@ -64,9 +64,10 @@ export const contracts = [
     "id": "governance-treasury",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Governance Treasury",
       "summary": "Holds USDX for a treasury that token-weighted votes can spend through proposals once quorum is met.",
@@ -78,9 +79,10 @@ export const contracts = [
     "id": "lending-pool",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Lending Pool",
       "summary": "Takes GOLDX as collateral and lends USDX at the price the price oracle reports, with repayment and liquidation.",
@@ -198,6 +200,12 @@ export const exploits = [
     "invariant": "reserves-backed"
   },
   {
+    "id": "break-bonding-curve-v1-reserve-overflow",
+    "contract": "bonding-curve",
+    "version": "v1",
+    "invariant": "reserve-integral"
+  },
+  {
     "id": "break-defi-suite-v1",
     "contract": "lending-pool",
     "version": "v1",
@@ -220,6 +228,12 @@ export const exploits = [
     "contract": "lending-pool",
     "version": "v2",
     "invariant": "cash-covers-supply"
+  },
+  {
+    "id": "break-sealed-bid-auction-v1-below-reserve",
+    "contract": "sealed-bid-auction",
+    "version": "v1",
+    "invariant": "winner-meets-reserve"
   },
   {
     "id": "break-share-vault-v1",
@@ -255,10 +269,22 @@ export const patches = [
     "version": "v2"
   },
   {
+    "id": "patch-governance-treasury-v3",
+    "exploit": "break-governance-treasury-v2-self-deposit",
+    "contract": "governance-treasury",
+    "version": "v3"
+  },
+  {
     "id": "patch-lending-pool-v2",
     "exploit": "break-defi-suite-v1",
     "contract": "lending-pool",
     "version": "v2"
+  },
+  {
+    "id": "patch-lending-pool-v3",
+    "exploit": "break-lending-pool-v2-self-supply",
+    "contract": "lending-pool",
+    "version": "v3"
   },
   {
     "id": "patch-share-vault-v2",
