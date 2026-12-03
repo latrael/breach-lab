@@ -284,6 +284,12 @@ export const exploits = [
     "invariant": "cash-covers-supply"
   },
   {
+    "id": "break-quadratic-grant-pool-v1-forced-donation",
+    "contract": "quadratic-grant-pool",
+    "version": "v1",
+    "invariant": "escrow-matches-live-rounds"
+  },
+  {
     "id": "break-salary-stream-v1-force-feed",
     "contract": "salary-stream",
     "version": "v1",
@@ -299,6 +305,12 @@ export const exploits = [
     "id": "break-sealed-bid-auction-v1-unsolicited-payment",
     "contract": "sealed-bid-auction",
     "version": "v1",
+    "invariant": "auction-funds-conserved"
+  },
+  {
+    "id": "break-sealed-bid-auction-v2-force-feed",
+    "contract": "sealed-bid-auction",
+    "version": "v2",
     "invariant": "auction-funds-conserved"
   },
   {
