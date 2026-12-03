@@ -7,27 +7,24 @@
 //   - a custom runner: pick a contract and version, write the transactions as
 //     JSON, press Run (button[data-action="run"].sandbox-run);
 //   - .sandbox-output: plain-English invariant results, v1 next to v2.
+// The contract and version pickers come from src/data/manifest.mjs, so a
+// contract synced into the repo shows up here with no edit to this file.
 // The custom runner calls the same runCustom as window.breachLab, so the page
 // and the agent API always show the same result.
 // Every DOM write uses textContent or attributes. Plain ES module, no
 // dependencies.
 
 import { describeRun } from './agent-api.mjs';
+import { contracts } from '../data/manifest.mjs';
 
 // Layout and colour live in src/page/styles.css so the sandbox matches the
 // editorial page; this module only builds DOM.
 
-/** Contracts the custom runner offers (versions are checked when you run). */
-export const CONTRACT_CHOICES = Object.freeze([
-  'flash-loan-router',
-  'share-vault',
-  'lending-pool',
-  'amm-swap',
-  'governance-treasury',
-  'price-oracle',
-  'timelock-vault',
-  'twap-oracle',
-]);
+/** Contract ids the custom runner offers, in manifest order. */
+export const CONTRACT_CHOICES = Object.freeze(contracts.map((c) => c.id));
+
+/** Contract id -> its versions in manifest order (oldest first), for the version picker. */
+const VERSIONS = new Map(contracts.map((c) => [c.id, c.versions]));
 
 /** Simple custom presets: ordinary flows anyone can edit. */
 export const CUSTOM_PRESETS = Object.freeze([
@@ -119,7 +116,6 @@ export function renderSandbox(el, deps) {
   fContract.append(make(doc, 'label', null, 'Contract', { for: 'sandbox-contract' }), contractSel);
   const fVersion = make(doc, 'div', 'sandbox-field');
   const versionSel = make(doc, 'select', 'sandbox-version', null, { id: 'sandbox-version' });
-  for (const v of ['v1', 'v2']) versionSel.append(make(doc, 'option', null, v, { value: v }));
   fVersion.append(make(doc, 'label', null, 'Version', { for: 'sandbox-version' }), versionSel);
   const fTxs = make(doc, 'div', 'sandbox-field sandbox-field-wide');
   const txArea = make(doc, 'textarea', 'sandbox-txs', null, { id: 'sandbox-txs', spellcheck: 'false', 'aria-describedby': 'sandbox-txs-hint' });
@@ -127,10 +123,19 @@ export function renderSandbox(el, deps) {
   fTxs.append(
     make(doc, 'label', null, 'Transactions (JSON array of { from, method, args })', { for: 'sandbox-txs' }),
     txArea,
-    make(doc, 'p', 'sandbox-hint', 'Each sender starts with 1,000,000 USDX and 1,000,000 GOLDX of play money. Run compares your version with the other one when both exist.', { id: 'sandbox-txs-hint' }),
+    make(doc, 'p', 'sandbox-hint', 'Each sender starts with 1,000,000 USDX and 1,000,000 GOLDX of play money. Run also runs the newest other version of that contract, when there is one, so you can compare.', { id: 'sandbox-txs-hint' }),
   );
   const runBtn = make(doc, 'button', 'sandbox-run', 'Run', { type: 'button', 'data-action': 'run' });
   form.append(fContract, fVersion, fTxs, runBtn);
+
+  /** Fill the version picker with one contract's versions; the first (oldest) is selected. */
+  const fillVersions = (contract) => {
+    const versions = VERSIONS.get(contract) ?? [];
+    versionSel.replaceChildren(...versions.map((v) => make(doc, 'option', null, v, { value: v })));
+  };
+  contractSel.addEventListener('change', () => fillVersions(contractSel.value));
+  contractSel.value = CUSTOM_PRESETS[0].contract;
+  fillVersions(contractSel.value);
 
   const runForm = async () => {
     press(null);
@@ -143,9 +148,10 @@ export function renderSandbox(el, deps) {
     }
     const contract = contractSel.value;
     const version = versionSel.value;
-    const other = version === 'v1' ? 'v2' : 'v1';
+    // Compare with the newest other version of this contract, if it has one.
+    const others = (VERSIONS.get(contract) ?? []).filter((v) => v !== version);
     const results = [];
-    for (const v of [version, other]) {
+    for (const v of [version, ...others.slice(-1)]) {
       try {
         results.push({ heading: `${contract} ${v}`, result: await deps.runCustom({ contract, version: v, txs }) });
       } catch (err) {
@@ -163,7 +169,7 @@ export function renderSandbox(el, deps) {
     press(id);
     if (p.kind === 'custom') {
       contractSel.value = p.contract;
-      versionSel.value = 'v1';
+      fillVersions(p.contract);
       txArea.value = JSON.stringify(p.txs, null, 2);
       return runForm().then((r) => { press(id); return r; });
     }

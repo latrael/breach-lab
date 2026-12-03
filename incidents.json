@@ -24,6 +24,7 @@
               100
             ],
             "ok": true,
+            "gasUsed": 20,
             "diff": [
               {
                 "address": "alice",
@@ -82,7 +83,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 1,
@@ -95,6 +97,7 @@
               40
             ],
             "ok": true,
+            "gasUsed": 20,
             "diff": [
               {
                 "address": "alice",
@@ -153,7 +156,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           }
         ],
         "steps": [
@@ -193,6 +197,7 @@
               100
             ],
             "ok": true,
+            "gasUsed": 20,
             "diff": [
               {
                 "address": "alice",
@@ -251,7 +256,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 1,
@@ -264,6 +270,7 @@
               40
             ],
             "ok": true,
+            "gasUsed": 20,
             "diff": [
               {
                 "address": "alice",
@@ -322,7 +329,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           }
         ],
         "steps": [
@@ -345,846 +353,6 @@
             "actual": 60,
             "accounted": 60,
             "unit": "USDX"
-          }
-        ]
-      }
-    },
-    {
-      "id": "break-flash-loan-router-v1",
-      "kind": "exploit",
-      "status": "patched",
-      "title": "The loan that paid itself back — twice",
-      "tldr": "A borrower returns the flash loan by depositing it, so the router counts the same 1,000 USDX as both repaid and newly deposited.",
-      "whatWentWrong": "The router’s only repayment test is “is my balance back where it was?” A malicious receiver answers that test by handing the borrowed money straight back as a deposit. The balance is whole, the test passes, and the books now claim 2,000 USDX of deposits against 1,000 USDX in the till.",
-      "howPatched": "Router v2 refuses deposits that arrive from inside a flash-loan callback, so the trick reverts the whole loan instead of doubling the deposits.",
-      "severity": "high",
-      "lesson": "Never trust a balance check that the callback can satisfy with the same money.",
-      "before": {
-        "label": "v1",
-        "transactions": [
-          {
-            "index": 0,
-            "now": 0,
-            "block": 0,
-            "from": "lp",
-            "to": "flash-loan-router",
-            "method": "deposit",
-            "args": [
-              1000
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "flash-loan-router",
-                "token": "USDX",
-                "before": 0,
-                "after": 1000,
-                "delta": 1000
-              },
-              {
-                "address": "lp",
-                "token": "USDX",
-                "before": 1000,
-                "after": 0,
-                "delta": -1000
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "lp",
-                "to": "flash-loan-router",
-                "method": "deposit",
-                "args": [
-                  1000
-                ],
-                "diff": [
-                  {
-                    "address": "flash-loan-router",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 1000,
-                    "delta": 1000
-                  },
-                  {
-                    "address": "lp",
-                    "token": "USDX",
-                    "before": 1000,
-                    "after": 0,
-                    "delta": -1000
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 1,
-            "now": 0,
-            "block": 0,
-            "from": "alice",
-            "to": "flash-loan-router",
-            "method": "flashLoan",
-            "args": [
-              "receiver",
-              1000
-            ],
-            "ok": true,
-            "diff": [],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "alice",
-                "to": "flash-loan-router",
-                "method": "flashLoan",
-                "args": [
-                  "receiver",
-                  1000
-                ],
-                "diff": []
-              },
-              {
-                "depth": 1,
-                "now": 0,
-                "block": 0,
-                "from": "flash-loan-router",
-                "to": "receiver",
-                "method": "onFlashLoan",
-                "args": [
-                  1000,
-                  0
-                ],
-                "diff": [
-                  {
-                    "address": "flash-loan-router",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 1000,
-                    "delta": 1000
-                  },
-                  {
-                    "address": "receiver",
-                    "token": "USDX",
-                    "before": 1000,
-                    "after": 0,
-                    "delta": -1000
-                  }
-                ]
-              },
-              {
-                "depth": 2,
-                "now": 0,
-                "block": 0,
-                "from": "receiver",
-                "to": "flash-loan-router",
-                "method": "deposit",
-                "args": [
-                  1000
-                ],
-                "diff": [
-                  {
-                    "address": "flash-loan-router",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 1000,
-                    "delta": 1000
-                  },
-                  {
-                    "address": "receiver",
-                    "token": "USDX",
-                    "before": 1000,
-                    "after": 0,
-                    "delta": -1000
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "steps": [
-          {
-            "index": 0,
-            "actor": "lp",
-            "action": "lp deposits 1000 USDX",
-            "caption": "lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 1000,
-            "accounted": 1000,
-            "unit": "USDX"
-          },
-          {
-            "index": 1,
-            "actor": "alice",
-            "action": "alice takes a 1000 USDX flash loan through receiver",
-            "caption": "alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.",
-            "invariantHeld": false,
-            "actual": 1000,
-            "accounted": 2000,
-            "unit": "USDX"
-          }
-        ]
-      },
-      "after": {
-        "label": "v2",
-        "transactions": [
-          {
-            "index": 0,
-            "now": 0,
-            "block": 0,
-            "from": "lp",
-            "to": "flash-loan-router",
-            "method": "deposit",
-            "args": [
-              1000
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "flash-loan-router",
-                "token": "USDX",
-                "before": 0,
-                "after": 1000,
-                "delta": 1000
-              },
-              {
-                "address": "lp",
-                "token": "USDX",
-                "before": 1000,
-                "after": 0,
-                "delta": -1000
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "lp",
-                "to": "flash-loan-router",
-                "method": "deposit",
-                "args": [
-                  1000
-                ],
-                "diff": [
-                  {
-                    "address": "flash-loan-router",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 1000,
-                    "delta": 1000
-                  },
-                  {
-                    "address": "lp",
-                    "token": "USDX",
-                    "before": 1000,
-                    "after": 0,
-                    "delta": -1000
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 1,
-            "now": 0,
-            "block": 0,
-            "from": "alice",
-            "to": "flash-loan-router",
-            "method": "flashLoan",
-            "args": [
-              "receiver",
-              1000
-            ],
-            "ok": false,
-            "error": "deposit blocked during flash loan",
-            "diff": [],
-            "steps": []
-          }
-        ],
-        "steps": [
-          {
-            "index": 0,
-            "actor": "lp",
-            "action": "lp deposits 1000 USDX",
-            "caption": "lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 1000,
-            "accounted": 1000,
-            "unit": "USDX"
-          },
-          {
-            "index": 1,
-            "actor": "alice",
-            "action": "alice takes a 1000 USDX flash loan through receiver",
-            "caption": "alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 1000,
-            "accounted": 1000,
-            "unit": "USDX"
-          }
-        ]
-      }
-    },
-    {
-      "id": "break-share-vault-v1",
-      "kind": "exploit",
-      "status": "patched",
-      "title": "When the numbers stop adding up",
-      "tldr": "Past 2^53, the vault’s share counter and the real share supply drift apart by two shares — and the ledger can no longer prove itself.",
-      "whatWentWrong": "JavaScript Numbers are exact only up to 2^53. The vault keeps its share total in one, and once deposits push it past that line the float grid rounds to steps of two. A two-share redeem then leaves the recorded total two shares below the shares people actually hold.",
-      "howPatched": "There is no patch in the repo yet. The honest fix is integer-exact accounting — never let a share total be a float.",
-      "severity": "critical",
-      "lesson": "A counter that cannot represent its own values is not a counter at all.",
-      "before": {
-        "label": "v1",
-        "transactions": [
-          {
-            "index": 0,
-            "now": 0,
-            "block": 0,
-            "from": "alice",
-            "to": "share-vault",
-            "method": "deposit",
-            "args": [
-              6698886395592704
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "alice",
-                "token": "USDX",
-                "before": 6698886395592704,
-                "after": 0,
-                "delta": -6698886395592704
-              },
-              {
-                "address": "alice",
-                "token": "vSHARE",
-                "before": 0,
-                "after": 6698886395592704,
-                "delta": 6698886395592704
-              },
-              {
-                "address": "share-vault",
-                "token": "USDX",
-                "before": 0,
-                "after": 6698886395592704,
-                "delta": 6698886395592704
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "alice",
-                "to": "share-vault",
-                "method": "deposit",
-                "args": [
-                  6698886395592704
-                ],
-                "diff": [
-                  {
-                    "address": "alice",
-                    "token": "USDX",
-                    "before": 6698886395592704,
-                    "after": 0,
-                    "delta": -6698886395592704
-                  },
-                  {
-                    "address": "alice",
-                    "token": "vSHARE",
-                    "before": 0,
-                    "after": 6698886395592704,
-                    "delta": 6698886395592704
-                  },
-                  {
-                    "address": "share-vault",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 6698886395592704,
-                    "delta": 6698886395592704
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 1,
-            "now": 0,
-            "block": 0,
-            "from": "alice",
-            "to": "share-vault",
-            "method": "redeem",
-            "args": [
-              6691773548068863
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "alice",
-                "token": "USDX",
-                "before": 0,
-                "after": 6691773548068864,
-                "delta": 6691773548068864
-              },
-              {
-                "address": "alice",
-                "token": "vSHARE",
-                "before": 6698886395592704,
-                "after": 7112847523841,
-                "delta": -6691773548068863
-              },
-              {
-                "address": "share-vault",
-                "token": "USDX",
-                "before": 6698886395592704,
-                "after": 7112847523840,
-                "delta": -6691773548068864
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "alice",
-                "to": "share-vault",
-                "method": "redeem",
-                "args": [
-                  6691773548068863
-                ],
-                "diff": [
-                  {
-                    "address": "alice",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 6691773548068864,
-                    "delta": 6691773548068864
-                  },
-                  {
-                    "address": "alice",
-                    "token": "vSHARE",
-                    "before": 6698886395592704,
-                    "after": 7112847523841,
-                    "delta": -6691773548068863
-                  },
-                  {
-                    "address": "share-vault",
-                    "token": "USDX",
-                    "before": 6698886395592704,
-                    "after": 7112847523840,
-                    "delta": -6691773548068864
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 2,
-            "now": 0,
-            "block": 0,
-            "from": "bob",
-            "to": "share-vault",
-            "method": "deposit",
-            "args": [
-              9000086407217151
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "bob",
-                "token": "USDX",
-                "before": 9000086407217151,
-                "after": 0,
-                "delta": -9000086407217151
-              },
-              {
-                "address": "bob",
-                "token": "vSHARE",
-                "before": 0,
-                "after": 9000086407218416,
-                "delta": 9000086407218416
-              },
-              {
-                "address": "share-vault",
-                "token": "USDX",
-                "before": 7112847523840,
-                "after": 9007199254740991,
-                "delta": 9000086407217151
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "bob",
-                "to": "share-vault",
-                "method": "deposit",
-                "args": [
-                  9000086407217151
-                ],
-                "diff": [
-                  {
-                    "address": "bob",
-                    "token": "USDX",
-                    "before": 9000086407217151,
-                    "after": 0,
-                    "delta": -9000086407217151
-                  },
-                  {
-                    "address": "bob",
-                    "token": "vSHARE",
-                    "before": 0,
-                    "after": 9000086407218416,
-                    "delta": 9000086407218416
-                  },
-                  {
-                    "address": "share-vault",
-                    "token": "USDX",
-                    "before": 7112847523840,
-                    "after": 9007199254740991,
-                    "delta": 9000086407217151
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 3,
-            "now": 0,
-            "block": 0,
-            "from": "bob",
-            "to": "share-vault",
-            "method": "redeem",
-            "args": [
-              2
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "bob",
-                "token": "USDX",
-                "before": 0,
-                "after": 1,
-                "delta": 1
-              },
-              {
-                "address": "bob",
-                "token": "vSHARE",
-                "before": 9000086407218416,
-                "after": 9000086407218414,
-                "delta": -2
-              },
-              {
-                "address": "share-vault",
-                "token": "USDX",
-                "before": 9007199254740991,
-                "after": 9007199254740990,
-                "delta": -1
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "bob",
-                "to": "share-vault",
-                "method": "redeem",
-                "args": [
-                  2
-                ],
-                "diff": [
-                  {
-                    "address": "bob",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 1,
-                    "delta": 1
-                  },
-                  {
-                    "address": "bob",
-                    "token": "vSHARE",
-                    "before": 9000086407218416,
-                    "after": 9000086407218414,
-                    "delta": -2
-                  },
-                  {
-                    "address": "share-vault",
-                    "token": "USDX",
-                    "before": 9007199254740991,
-                    "after": 9007199254740990,
-                    "delta": -1
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "steps": [
-          {
-            "index": 0,
-            "actor": "alice",
-            "action": "alice deposits 6698886395592704 USDX",
-            "caption": "alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 6698886395592704,
-            "accounted": 6698886395592704,
-            "unit": "vSHARE"
-          },
-          {
-            "index": 1,
-            "actor": "alice",
-            "action": "alice redeems 6691773548068863 vSHARE",
-            "caption": "alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 7112847523841,
-            "accounted": 7112847523841,
-            "unit": "vSHARE"
-          },
-          {
-            "index": 2,
-            "actor": "bob",
-            "action": "bob deposits 9000086407217151 USDX",
-            "caption": "bob deposits 9000086407217151 USDX. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,256 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 9007199254742256,
-            "accounted": 9007199254742256,
-            "unit": "vSHARE"
-          },
-          {
-            "index": 3,
-            "actor": "bob",
-            "action": "bob redeems 2 vSHARE",
-            "caption": "bob redeems 2 vSHARE. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,254 vSHARE — and right here the books break: the contract can no longer show it holds what it owes.",
-            "invariantHeld": false,
-            "actual": 9007199254742256,
-            "accounted": 9007199254742254,
-            "unit": "vSHARE"
-          }
-        ]
-      },
-      "after": {
-        "label": "v2",
-        "transactions": [
-          {
-            "index": 0,
-            "now": 0,
-            "block": 0,
-            "from": "alice",
-            "to": "share-vault",
-            "method": "deposit",
-            "args": [
-              6698886395592704
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "alice",
-                "token": "USDX",
-                "before": 6698886395592704,
-                "after": 0,
-                "delta": -6698886395592704
-              },
-              {
-                "address": "alice",
-                "token": "vSHARE:share-vault",
-                "before": 0,
-                "after": 6698886395592704,
-                "delta": 6698886395592704
-              },
-              {
-                "address": "share-vault",
-                "token": "USDX",
-                "before": 0,
-                "after": 6698886395592704,
-                "delta": 6698886395592704
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "alice",
-                "to": "share-vault",
-                "method": "deposit",
-                "args": [
-                  6698886395592704
-                ],
-                "diff": [
-                  {
-                    "address": "alice",
-                    "token": "USDX",
-                    "before": 6698886395592704,
-                    "after": 0,
-                    "delta": -6698886395592704
-                  },
-                  {
-                    "address": "alice",
-                    "token": "vSHARE:share-vault",
-                    "before": 0,
-                    "after": 6698886395592704,
-                    "delta": 6698886395592704
-                  },
-                  {
-                    "address": "share-vault",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 6698886395592704,
-                    "delta": 6698886395592704
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 1,
-            "now": 0,
-            "block": 0,
-            "from": "alice",
-            "to": "share-vault",
-            "method": "redeem",
-            "args": [
-              6691773548068863
-            ],
-            "ok": true,
-            "diff": [
-              {
-                "address": "alice",
-                "token": "USDX",
-                "before": 0,
-                "after": 6691773548068863,
-                "delta": 6691773548068863
-              },
-              {
-                "address": "alice",
-                "token": "vSHARE:share-vault",
-                "before": 6698886395592704,
-                "after": 7112847523841,
-                "delta": -6691773548068863
-              },
-              {
-                "address": "share-vault",
-                "token": "USDX",
-                "before": 6698886395592704,
-                "after": 7112847523841,
-                "delta": -6691773548068863
-              }
-            ],
-            "steps": [
-              {
-                "depth": 0,
-                "now": 0,
-                "block": 0,
-                "from": "alice",
-                "to": "share-vault",
-                "method": "redeem",
-                "args": [
-                  6691773548068863
-                ],
-                "diff": [
-                  {
-                    "address": "alice",
-                    "token": "USDX",
-                    "before": 0,
-                    "after": 6691773548068863,
-                    "delta": 6691773548068863
-                  },
-                  {
-                    "address": "alice",
-                    "token": "vSHARE:share-vault",
-                    "before": 6698886395592704,
-                    "after": 7112847523841,
-                    "delta": -6691773548068863
-                  },
-                  {
-                    "address": "share-vault",
-                    "token": "USDX",
-                    "before": 6698886395592704,
-                    "after": 7112847523841,
-                    "delta": -6691773548068863
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "index": 2,
-            "now": 0,
-            "block": 0,
-            "from": "bob",
-            "to": "share-vault",
-            "method": "deposit",
-            "args": [
-              9000086407217151
-            ],
-            "ok": false,
-            "error": "totalAssets would leave the safe integer range",
-            "diff": [],
-            "steps": []
-          },
-          {
-            "index": 3,
-            "now": 0,
-            "block": 0,
-            "from": "bob",
-            "to": "share-vault",
-            "method": "redeem",
-            "args": [
-              2
-            ],
-            "ok": false,
-            "error": "insufficient vSHARE balance",
-            "diff": [],
-            "steps": []
-          }
-        ],
-        "steps": [
-          {
-            "index": 0,
-            "actor": "alice",
-            "action": "alice deposits 6698886395592704 USDX",
-            "caption": "alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 6698886395592704,
-            "accounted": 6698886395592704,
-            "unit": "vSHARE"
-          },
-          {
-            "index": 1,
-            "actor": "alice",
-            "action": "alice redeems 6691773548068863 vSHARE",
-            "caption": "alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 7112847523841,
-            "accounted": 7112847523841,
-            "unit": "vSHARE"
-          },
-          {
-            "index": 2,
-            "actor": "bob",
-            "action": "bob deposits 9000086407217151 USDX",
-            "caption": "bob deposits 9000086407217151 USDX. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 7112847523841,
-            "accounted": 7112847523841,
-            "unit": "vSHARE"
-          },
-          {
-            "index": 3,
-            "actor": "bob",
-            "action": "bob redeems 2 vSHARE",
-            "caption": "bob redeems 2 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
-            "invariantHeld": true,
-            "actual": 7112847523841,
-            "accounted": 7112847523841,
-            "unit": "vSHARE"
           }
         ]
       }
@@ -1214,6 +382,7 @@
               10000
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "amm-swap",
@@ -1301,7 +470,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 1,
@@ -1314,6 +484,7 @@
               "amm-swap"
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -1328,7 +499,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 2,
@@ -1339,6 +511,7 @@
             "method": "update",
             "args": [],
             "ok": true,
+            "gasUsed": 20,
             "diff": [],
             "steps": [
               {
@@ -1361,7 +534,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 3,
@@ -1374,6 +548,7 @@
               "price-oracle"
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -1388,7 +563,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 4,
@@ -1401,6 +577,7 @@
               4503599627370496
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "lender1",
@@ -1445,7 +622,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 5,
@@ -1458,6 +636,7 @@
               10000000000000
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "b1",
@@ -1502,7 +681,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 6,
@@ -1515,6 +695,7 @@
               10000000000000
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "b2",
@@ -1559,7 +740,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 7,
@@ -1572,6 +754,7 @@
               100
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "b3",
@@ -1616,7 +799,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 8,
@@ -1631,6 +815,7 @@
               1
             ],
             "ok": true,
+            "gasUsed": 20,
             "diff": [
               {
                 "address": "amm-swap",
@@ -1705,7 +890,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 9,
@@ -1716,6 +902,7 @@
             "method": "update",
             "args": [],
             "ok": true,
+            "gasUsed": 20,
             "diff": [],
             "steps": [
               {
@@ -1738,7 +925,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 10,
@@ -1751,6 +939,7 @@
               4503599627370496
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "b1",
@@ -1805,7 +994,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 11,
@@ -1818,6 +1008,7 @@
               4503599627370596
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "lender2",
@@ -1862,7 +1053,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 12,
@@ -1875,6 +1067,7 @@
               4503599627370496
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "b2",
@@ -1929,7 +1122,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 13,
@@ -1942,6 +1136,7 @@
               1
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "b3",
@@ -1996,7 +1191,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 14,
@@ -2009,6 +1205,7 @@
               1
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "b3",
@@ -2063,7 +1260,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 15,
@@ -2076,6 +1274,7 @@
               1
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "b3",
@@ -2130,7 +1329,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           }
         ],
         "steps": [
@@ -2311,6 +1511,7 @@
               10000
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "amm-swap",
@@ -2398,7 +1599,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 1,
@@ -2411,6 +1613,7 @@
               "amm-swap"
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -2425,7 +1628,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 2,
@@ -2436,6 +1640,7 @@
             "method": "update",
             "args": [],
             "ok": true,
+            "gasUsed": 20,
             "diff": [],
             "steps": [
               {
@@ -2458,7 +1663,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 3,
@@ -2471,6 +1677,7 @@
               "price-oracle"
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -2485,7 +1692,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 4,
@@ -2498,6 +1706,7 @@
               4503599627370496
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "lender1",
@@ -2542,7 +1751,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 5,
@@ -2555,6 +1765,7 @@
               10000000000000
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "b1",
@@ -2599,7 +1810,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 6,
@@ -2612,6 +1824,7 @@
               10000000000000
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "b2",
@@ -2656,7 +1869,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 7,
@@ -2669,6 +1883,7 @@
               100
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "b3",
@@ -2713,7 +1928,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 8,
@@ -2728,6 +1944,7 @@
               1
             ],
             "ok": true,
+            "gasUsed": 20,
             "diff": [
               {
                 "address": "amm-swap",
@@ -2802,7 +2019,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 9,
@@ -2813,6 +2031,7 @@
             "method": "update",
             "args": [],
             "ok": true,
+            "gasUsed": 20,
             "diff": [],
             "steps": [
               {
@@ -2835,7 +2054,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 10,
@@ -2848,6 +2068,7 @@
               4503599627370496
             ],
             "ok": true,
+            "gasUsed": 25,
             "diff": [
               {
                 "address": "b1",
@@ -2902,7 +2123,8 @@
                 "args": [],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 11,
@@ -2916,8 +2138,10 @@
             ],
             "ok": false,
             "error": "ledger update would leave the safe-integer range",
+            "gasUsed": 15,
             "diff": [],
-            "steps": []
+            "steps": [],
+            "events": []
           },
           {
             "index": 12,
@@ -2931,8 +2155,10 @@
             ],
             "ok": false,
             "error": "insufficient balance: lending-pool has 0 USDX, needs 4503599627370496",
+            "gasUsed": 25,
             "diff": [],
-            "steps": []
+            "steps": [],
+            "events": []
           },
           {
             "index": 13,
@@ -2946,8 +2172,10 @@
             ],
             "ok": false,
             "error": "insufficient balance: lending-pool has 0 USDX, needs 1",
+            "gasUsed": 25,
             "diff": [],
-            "steps": []
+            "steps": [],
+            "events": []
           },
           {
             "index": 14,
@@ -2961,8 +2189,10 @@
             ],
             "ok": false,
             "error": "insufficient balance: lending-pool has 0 USDX, needs 1",
+            "gasUsed": 25,
             "diff": [],
-            "steps": []
+            "steps": [],
+            "events": []
           },
           {
             "index": 15,
@@ -2976,8 +2206,10 @@
             ],
             "ok": false,
             "error": "insufficient balance: lending-pool has 0 USDX, needs 1",
+            "gasUsed": 25,
             "diff": [],
-            "steps": []
+            "steps": [],
+            "events": []
           }
         ],
         "steps": [
@@ -3145,9 +2377,873 @@
       }
     },
     {
+      "id": "break-flash-loan-router-v1",
+      "kind": "exploit",
+      "status": "patched",
+      "title": "The loan that paid itself back — twice",
+      "tldr": "A borrower returns the flash loan by depositing it, so the router counts the same 1,000 USDX as both repaid and newly deposited.",
+      "whatWentWrong": "The router’s only repayment test is “is my balance back where it was?” A malicious receiver answers that test by handing the borrowed money straight back as a deposit. The balance is whole, the test passes, and the books now claim 2,000 USDX of deposits against 1,000 USDX in the till.",
+      "howPatched": "Router v2 refuses deposits that arrive from inside a flash-loan callback, so the trick reverts the whole loan instead of doubling the deposits.",
+      "severity": "high",
+      "lesson": "Never trust a balance check that the callback can satisfy with the same money.",
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "lp",
+            "to": "flash-loan-router",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "flash-loan-router",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "lp",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lp",
+                "to": "flash-loan-router",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "flash-loan-router",
+            "method": "flashLoan",
+            "args": [
+              "receiver",
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 40,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "flash-loan-router",
+                "method": "flashLoan",
+                "args": [
+                  "receiver",
+                  1000
+                ],
+                "diff": []
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "flash-loan-router",
+                "to": "receiver",
+                "method": "onFlashLoan",
+                "args": [
+                  1000,
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "receiver",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              },
+              {
+                "depth": 2,
+                "now": 0,
+                "block": 0,
+                "from": "receiver",
+                "to": "flash-loan-router",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "receiver",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "lp",
+            "action": "lp deposits 1000 USDX",
+            "caption": "lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice takes a 1000 USDX flash loan through receiver",
+            "caption": "alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.",
+            "invariantHeld": false,
+            "actual": 1000,
+            "accounted": 2000,
+            "unit": "USDX"
+          }
+        ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "lp",
+            "to": "flash-loan-router",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "flash-loan-router",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "lp",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lp",
+                "to": "flash-loan-router",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "flash-loan-router",
+            "method": "flashLoan",
+            "args": [
+              "receiver",
+              1000
+            ],
+            "ok": false,
+            "error": "deposit blocked during flash loan",
+            "gasUsed": 35,
+            "diff": [],
+            "steps": [],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "lp",
+            "action": "lp deposits 1000 USDX",
+            "caption": "lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice takes a 1000 USDX flash loan through receiver",
+            "caption": "alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
+      "id": "break-share-vault-v1",
+      "kind": "exploit",
+      "status": "patched",
+      "title": "When the numbers stop adding up",
+      "tldr": "Past 2^53, the vault’s share counter and the real share supply drift apart by two shares — and the ledger can no longer prove itself.",
+      "whatWentWrong": "JavaScript Numbers are exact only up to 2^53. The vault keeps its share total in one, and once deposits push it past that line the float grid rounds to steps of two. A two-share redeem then leaves the recorded total two shares below the shares people actually hold.",
+      "howPatched": "There is no patch in the repo yet. The honest fix is integer-exact accounting — never let a share total be a float.",
+      "severity": "critical",
+      "lesson": "A counter that cannot represent its own values is not a counter at all.",
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "share-vault",
+            "method": "deposit",
+            "args": [
+              6698886395592704
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 6698886395592704,
+                "after": 0,
+                "delta": -6698886395592704
+              },
+              {
+                "address": "alice",
+                "token": "vSHARE",
+                "before": 0,
+                "after": 6698886395592704,
+                "delta": 6698886395592704
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 0,
+                "after": 6698886395592704,
+                "delta": 6698886395592704
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "share-vault",
+                "method": "deposit",
+                "args": [
+                  6698886395592704
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 6698886395592704,
+                    "after": 0,
+                    "delta": -6698886395592704
+                  },
+                  {
+                    "address": "alice",
+                    "token": "vSHARE",
+                    "before": 0,
+                    "after": 6698886395592704,
+                    "delta": 6698886395592704
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6698886395592704,
+                    "delta": 6698886395592704
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "share-vault",
+            "method": "redeem",
+            "args": [
+              6691773548068863
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 0,
+                "after": 6691773548068864,
+                "delta": 6691773548068864
+              },
+              {
+                "address": "alice",
+                "token": "vSHARE",
+                "before": 6698886395592704,
+                "after": 7112847523841,
+                "delta": -6691773548068863
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 6698886395592704,
+                "after": 7112847523840,
+                "delta": -6691773548068864
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "share-vault",
+                "method": "redeem",
+                "args": [
+                  6691773548068863
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6691773548068864,
+                    "delta": 6691773548068864
+                  },
+                  {
+                    "address": "alice",
+                    "token": "vSHARE",
+                    "before": 6698886395592704,
+                    "after": 7112847523841,
+                    "delta": -6691773548068863
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 6698886395592704,
+                    "after": 7112847523840,
+                    "delta": -6691773548068864
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "share-vault",
+            "method": "deposit",
+            "args": [
+              9000086407217151
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 9000086407217151,
+                "after": 0,
+                "delta": -9000086407217151
+              },
+              {
+                "address": "bob",
+                "token": "vSHARE",
+                "before": 0,
+                "after": 9000086407218416,
+                "delta": 9000086407218416
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 7112847523840,
+                "after": 9007199254740991,
+                "delta": 9000086407217151
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "share-vault",
+                "method": "deposit",
+                "args": [
+                  9000086407217151
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 9000086407217151,
+                    "after": 0,
+                    "delta": -9000086407217151
+                  },
+                  {
+                    "address": "bob",
+                    "token": "vSHARE",
+                    "before": 0,
+                    "after": 9000086407218416,
+                    "delta": 9000086407218416
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 7112847523840,
+                    "after": 9007199254740991,
+                    "delta": 9000086407217151
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "share-vault",
+            "method": "redeem",
+            "args": [
+              2
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 0,
+                "after": 1,
+                "delta": 1
+              },
+              {
+                "address": "bob",
+                "token": "vSHARE",
+                "before": 9000086407218416,
+                "after": 9000086407218414,
+                "delta": -2
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 9007199254740991,
+                "after": 9007199254740990,
+                "delta": -1
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "share-vault",
+                "method": "redeem",
+                "args": [
+                  2
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1,
+                    "delta": 1
+                  },
+                  {
+                    "address": "bob",
+                    "token": "vSHARE",
+                    "before": 9000086407218416,
+                    "after": 9000086407218414,
+                    "delta": -2
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 9007199254740991,
+                    "after": 9007199254740990,
+                    "delta": -1
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice deposits 6698886395592704 USDX",
+            "caption": "alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 6698886395592704,
+            "accounted": 6698886395592704,
+            "unit": "vSHARE"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice redeems 6691773548068863 vSHARE",
+            "caption": "alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 7112847523841,
+            "accounted": 7112847523841,
+            "unit": "vSHARE"
+          },
+          {
+            "index": 2,
+            "actor": "bob",
+            "action": "bob deposits 9000086407217151 USDX",
+            "caption": "bob deposits 9000086407217151 USDX. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,256 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 9007199254742256,
+            "accounted": 9007199254742256,
+            "unit": "vSHARE"
+          },
+          {
+            "index": 3,
+            "actor": "bob",
+            "action": "bob redeems 2 vSHARE",
+            "caption": "bob redeems 2 vSHARE. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,254 vSHARE — and right here the books break: the contract can no longer show it holds what it owes.",
+            "invariantHeld": false,
+            "actual": 9007199254742256,
+            "accounted": 9007199254742254,
+            "unit": "vSHARE"
+          }
+        ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "share-vault",
+            "method": "deposit",
+            "args": [
+              6698886395592704
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 6698886395592704,
+                "after": 0,
+                "delta": -6698886395592704
+              },
+              {
+                "address": "alice",
+                "token": "vSHARE:share-vault",
+                "before": 0,
+                "after": 6698886395592704,
+                "delta": 6698886395592704
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 0,
+                "after": 6698886395592704,
+                "delta": 6698886395592704
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "share-vault",
+                "method": "deposit",
+                "args": [
+                  6698886395592704
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 6698886395592704,
+                    "after": 0,
+                    "delta": -6698886395592704
+                  },
+                  {
+                    "address": "alice",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 6698886395592704,
+                    "delta": 6698886395592704
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6698886395592704,
+                    "delta": 6698886395592704
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "share-vault",
+            "method": "redeem",
+            "args": [
+              6691773548068863
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 0,
+                "after": 6691773548068863,
+                "delta": 6691773548068863
+              },
+              {
+                "address": "alice",
+                "token": "vSHARE:share-vault",
+                "before": 6698886395592704,
+                "after": 7112847523841,
+                "delta": -6691773548068863
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 6698886395592704,
+                "after": 7112847523841,
+                "delta": -6691773548068863
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "share-vault",
+                "method": "redeem",
+                "args": [
+                  6691773548068863
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6691773548068863,
+                    "delta": 6691773548068863
+                  },
+                  {
+                    "address": "alice",
+                    "token": "vSHARE:share-vault",
+                    "before": 6698886395592704,
+                    "after": 7112847523841,
+                    "delta": -6691773548068863
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 6698886395592704,
+                    "after": 7112847523841,
+                    "delta": -6691773548068863
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "share-vault",
+            "method": "deposit",
+            "args": [
+              9000086407217151
+            ],
+            "ok": false,
+            "error": "totalAssets would leave the safe integer range",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "share-vault",
+            "method": "redeem",
+            "args": [
+              2
+            ],
+            "ok": false,
+            "error": "insufficient vSHARE balance",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice deposits 6698886395592704 USDX",
+            "caption": "alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 6698886395592704,
+            "accounted": 6698886395592704,
+            "unit": "vSHARE"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice redeems 6691773548068863 vSHARE",
+            "caption": "alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 7112847523841,
+            "accounted": 7112847523841,
+            "unit": "vSHARE"
+          },
+          {
+            "index": 2,
+            "actor": "bob",
+            "action": "bob deposits 9000086407217151 USDX",
+            "caption": "bob deposits 9000086407217151 USDX. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 7112847523841,
+            "accounted": 7112847523841,
+            "unit": "vSHARE"
+          },
+          {
+            "index": 3,
+            "actor": "bob",
+            "action": "bob redeems 2 vSHARE",
+            "caption": "bob redeems 2 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 7112847523841,
+            "accounted": 7112847523841,
+            "unit": "vSHARE"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-time-suite-v1",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "The withdrawal that was paid and still owed",
       "tldr": "A 400 USDX withdrawal is paid out, yet the vault’s per-owner balance never drops, so the same 1,000 USDX can be queued for withdrawal a second time.",
       "whatWentWrong": "executeWithdraw pays the request and lowers totalDeposits, but it never lowers the per-owner deposit balance. queueWithdraw sizes every new request from that stale balance, so after alice withdraws 400 of her 1,000 USDX she can still queue all 1,000. Pending requests then total 1,000 USDX against 600 USDX of deposits, and the last 400 USDX of her queued money can never be paid.",
@@ -3168,6 +3264,7 @@
               600
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -3182,7 +3279,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 1,
@@ -3195,6 +3293,7 @@
               1000
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "alice",
@@ -3239,7 +3338,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 2,
@@ -3252,6 +3352,7 @@
               400
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -3266,7 +3367,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 3,
@@ -3279,6 +3381,7 @@
               0
             ],
             "ok": true,
+            "gasUsed": 15,
             "diff": [
               {
                 "address": "alice",
@@ -3323,7 +3426,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 4,
@@ -3336,6 +3440,7 @@
               1000
             ],
             "ok": true,
+            "gasUsed": 10,
             "diff": [],
             "steps": [
               {
@@ -3350,7 +3455,8 @@
                 ],
                 "diff": []
               }
-            ]
+            ],
+            "events": []
           },
           {
             "index": 5,
@@ -3364,8 +3470,10 @@
             ],
             "ok": false,
             "error": "the vault cannot cover this withdrawal",
+            "gasUsed": 10,
             "diff": [],
-            "steps": []
+            "steps": [],
+            "events": []
           }
         ],
         "steps": [
@@ -3430,13 +3538,290 @@
             "unit": "USDX"
           }
         ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "admin",
+            "to": "timelock-vault",
+            "method": "configure",
+            "args": [
+              600
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "admin",
+                "to": "timelock-vault",
+                "method": "configure",
+                "args": [
+                  600
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "timelock-vault",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "timelock-vault",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "timelock-vault",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "timelock-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "timelock-vault",
+            "method": "queueWithdraw",
+            "args": [
+              400
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "timelock-vault",
+                "method": "queueWithdraw",
+                "args": [
+                  400
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 600,
+            "block": 1,
+            "from": "alice",
+            "to": "timelock-vault",
+            "method": "executeWithdraw",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 0,
+                "after": 400,
+                "delta": 400
+              },
+              {
+                "address": "timelock-vault",
+                "token": "USDX",
+                "before": 1000,
+                "after": 600,
+                "delta": -400
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 600,
+                "block": 1,
+                "from": "alice",
+                "to": "timelock-vault",
+                "method": "executeWithdraw",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 400,
+                    "delta": 400
+                  },
+                  {
+                    "address": "timelock-vault",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 600,
+                    "delta": -400
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 4,
+            "now": 600,
+            "block": 1,
+            "from": "alice",
+            "to": "timelock-vault",
+            "method": "queueWithdraw",
+            "args": [
+              1000
+            ],
+            "ok": false,
+            "error": "withdrawal exceeds unqueued deposit balance",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 5,
+            "now": 1200,
+            "block": 2,
+            "from": "alice",
+            "to": "timelock-vault",
+            "method": "executeWithdraw",
+            "args": [
+              1
+            ],
+            "ok": false,
+            "error": "withdrawal request does not exist",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "admin",
+            "action": "admin configures 600",
+            "caption": "admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice deposits 1000 USDX",
+            "caption": "alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice queues a 400 USDX withdrawal",
+            "caption": "alice queues a 400 USDX withdrawal. The meter reads 400 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 400,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "alice",
+            "action": "alice executes withdrawal request #0",
+            "caption": "alice executes withdrawal request #0. The meter reads 0 USDX against 600 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 600,
+            "unit": "USDX"
+          },
+          {
+            "index": 4,
+            "actor": "alice",
+            "action": "alice queues a 1000 USDX withdrawal",
+            "caption": "alice queues a 1000 USDX withdrawal. The meter reads 0 USDX against 600 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 600,
+            "unit": "USDX"
+          },
+          {
+            "index": 5,
+            "actor": "alice",
+            "action": "alice executes withdrawal request #1",
+            "caption": "alice executes withdrawal request #1. The meter reads 0 USDX against 600 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 600,
+            "unit": "USDX"
+          }
+        ]
       }
     }
   ],
   "summaryStats": {
     "contracts": 8,
     "exploits": 4,
-    "patched": 3,
-    "open": 1
+    "patched": 4,
+    "open": 0
   }
 }

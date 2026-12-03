@@ -13,7 +13,10 @@
 
 import { narratives, summaryStats } from '../data/narratives.mjs';
 import { incidents } from '../data/incidents.mjs';
-import { vaults, timeline } from '../data/museum.mjs';
+import { contracts } from '../data/manifest.mjs';
+import { timeline } from '../data/museum.mjs';
+import { createChain } from '../engine/chain.mjs';
+import { checkInvariants } from '../engine/invariants.mjs';
 
 const STATUS_LABEL = { baseline: 'BASELINE', patched: 'PATCHED', open: 'OPEN' };
 const STATUS_TONE = { baseline: 'baseline', patched: 'patched', open: 'open' };
@@ -514,46 +517,104 @@ function renderPostmortem(mount, narrative) {
 
 // --------------------------------------------------------------------------- dashboard
 
-function renderDashboard(mount) {
-  const doc = mount.ownerDocument;
-  const grid = make(doc, 'div', 'vault-grid');
+/**
+ * Run one contract's latest version through its normal-use flow on a fresh
+ * chain and read its books. The module is imported by path from the manifest,
+ * so a newly synced contract appears here with no edit to this file.
+ * @param {{ id: string, latest: string }} contract a manifest contract entry
+ * @returns {Promise<{ version: string, balances: Record<string, number>, invariants: object[] }>}
+ */
+async function vaultSnapshot(contract) {
+  const mod = await import(`../contracts/${contract.id}/${contract.latest}.mjs`);
+  const chain = createChain();
+  chain.deploy(contract.id, mod.contract);
+  mod.normalUse(chain, contract.id);
+  return {
+    version: contract.latest,
+    balances: JSON.parse(JSON.stringify(chain.state.balances[contract.id] ?? {})),
+    invariants: checkInvariants({ state: chain.state, address: contract.id }, mod.invariants),
+  };
+}
 
-  for (const vault of vaults) {
-    const card = make(doc, 'article', 'vault');
-    card.dataset.address = vault.address;
+/** One vault card: balances and safety-invariant status for a contract. */
+function vaultCard(doc, contract, snapshot) {
+  const card = make(doc, 'article', 'vault');
+  card.dataset.address = contract.id;
 
-    const title = make(doc, 'h3', null, vault.id);
-    title.append(make(doc, 'span', 'ver', vault.version));
-    card.append(title, make(doc, 'p', 'addr', `at ${vault.address}`));
+  const title = make(doc, 'h3', null, contract.id);
+  title.append(make(doc, 'span', 'ver', snapshot.version));
+  card.append(
+    title,
+    make(doc, 'p', 'addr', `at ${contract.id}`),
+    make(doc, 'p', 'vault-summary', contract.meta.summary),
+  );
 
-    card.append(make(doc, 'h4', null, 'Balances'));
-    const balances = make(doc, 'ul', 'balances');
-    const tokens = Object.keys(vault.balances).sort();
-    if (tokens.length === 0) balances.append(make(doc, 'li', 'balance', 'no token balances yet'));
-    for (const token of tokens) {
-      balances.append(make(doc, 'li', 'balance', `${token} ${fmt(vault.balances[token])}`));
-    }
-    card.append(balances);
-
-    card.append(make(doc, 'h4', null, 'Safety invariants'));
-    const invariants = make(doc, 'ul', 'invariants');
-    for (const invariant of vault.invariants) {
-      const item = make(doc, 'li', 'invariant', invariant.name);
-      item.dataset.ok = String(invariant.ok);
-      if (invariant.error) item.append(make(doc, 'span', 'invariant-error', ` — ${invariant.error}`));
-      invariants.append(item);
-    }
-    card.append(invariants);
-
-    grid.append(card);
+  card.append(make(doc, 'h4', null, 'Balances'));
+  const balances = make(doc, 'ul', 'balances');
+  const tokens = Object.keys(snapshot.balances).sort();
+  if (tokens.length === 0) balances.append(make(doc, 'li', 'balance', 'no token balances yet'));
+  for (const token of tokens) {
+    balances.append(make(doc, 'li', 'balance', `${token} ${fmt(snapshot.balances[token])}`));
   }
+  card.append(balances);
 
-  mount.replaceChildren(grid);
+  card.append(make(doc, 'h4', null, 'Safety invariants'));
+  const invariants = make(doc, 'ul', 'invariants');
+  for (const invariant of snapshot.invariants) {
+    const item = make(doc, 'li', 'invariant', invariant.name);
+    item.dataset.ok = String(invariant.ok);
+    if (invariant.error) item.append(make(doc, 'span', 'invariant-error', ` — ${invariant.error}`));
+    invariants.append(item);
+  }
+  card.append(invariants);
+  return card;
+}
+
+/** Card for a contract whose normal-use run could not be read. Only that card fails. */
+function vaultFailure(doc, contract, error) {
+  const card = make(doc, 'article', 'vault');
+  card.dataset.address = contract.id;
+  const reason = error && error.message ? error.message : String(error);
+  card.append(
+    make(doc, 'h3', null, contract.id),
+    make(doc, 'p', 'view-error', `could not be read: ${reason}`),
+  );
+  return card;
+}
+
+/**
+ * Draw the dashboard: one card per manifest contract, in manifest order. The
+ * runs are async because each contract module is imported on demand.
+ * @param {HTMLElement} mount the #dashboard body
+ * @returns {Promise<void>}
+ */
+async function loadDashboard(mount) {
+  const doc = mount.ownerDocument;
+  try {
+    mount.replaceChildren(make(doc, 'p', null, 'Reading the vaults…'));
+    const cards = await Promise.all(contracts.map(async (contract) => {
+      try {
+        return vaultCard(doc, contract, await vaultSnapshot(contract));
+      } catch (error) {
+        console.error(`Breach Lab: ${contract.id} could not be read`, error);
+        return vaultFailure(doc, contract, error);
+      }
+    }));
+    const grid = make(doc, 'div', 'vault-grid');
+    grid.append(...cards);
+    mount.replaceChildren(grid);
+  } catch (error) {
+    fail(mount, 'Ledger snapshot', error);
+  }
 }
 
 // --------------------------------------------------------------------------- timeline
 
-/** Museum entries plus one breach/patch entry per incident, in narrative order. */
+/**
+ * Curated museum entries, then a deploy entry for every manifest contract
+ * version the curated timeline does not already record, then one breach/patch
+ * entry per incident in narrative order.
+ */
 function evolutionEntries() {
   const entries = timeline.map((entry) => ({
     seq: entry.seq,
@@ -562,6 +623,13 @@ function evolutionEntries() {
     version: entry.version ?? '',
   }));
   let seq = entries.reduce((max, entry) => Math.max(max, entry.seq), 0);
+  for (const contract of contracts) {
+    for (const version of contract.versions) {
+      if (timeline.some((entry) => entry.id === contract.id && entry.version === version)) continue;
+      seq += 1;
+      entries.push({ seq, kind: 'contract', title: `${contract.meta.title} ${version} deployed`, version });
+    }
+  }
   for (const narrative of narratives) {
     const meta = META.get(narrative.id) ?? {};
     seq += 1;
@@ -716,7 +784,7 @@ export function mountMuseum(doc = globalThis.document) {
   mountArchitecture(doc);
   mountNav(doc);
 
-  safely(mountOf(doc, 'dashboard'), 'Ledger snapshot', () => renderDashboard(mountOf(doc, 'dashboard')));
+  loadDashboard(mountOf(doc, 'dashboard'));
   safely(mountOf(doc, 'timeline'), 'Timeline', () => renderTimeline(mountOf(doc, 'timeline')));
   safely(mountOf(doc, 'switcher'), 'Exhibit hall', () => renderSwitcher(mountOf(doc, 'switcher'), (id) => showIncident(doc, id)));
   renderStats(doc);

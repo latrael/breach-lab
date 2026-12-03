@@ -18,6 +18,7 @@
 // Every export is plain JSON data.
 
 import { incidents } from './incidents.mjs';
+import { contracts } from './manifest.mjs';
 import { createChain } from '../engine/chain.mjs';
 
 const json = (v) => JSON.parse(JSON.stringify(v));
@@ -287,12 +288,11 @@ for (const incident of incidents) {
   narratives.push(await buildNarrative(incident));
 }
 
-// All eight contracts deployed on the mock chain, not only the ones an incident
-// happens to involve: the protocols directory lists the same eight.
-const DEPLOYED_CONTRACTS = 8;
+// Every contract the manifest discovered, not only the ones an incident happens
+// to involve, so a newly synced contract is counted here with no edit.
 const exploits = narratives.filter((n) => n.kind === 'exploit');
 const summaryStats = {
-  contracts: DEPLOYED_CONTRACTS,
+  contracts: contracts.length,
   exploits: exploits.length,
   patched: exploits.filter((n) => n.status === 'patched').length,
   open: exploits.filter((n) => n.status === 'open').length,
