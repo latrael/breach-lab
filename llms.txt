@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 15 contracts and 10 exploits: 8 patched, 2 still open.
+The museum holds 15 contracts and 12 exploits: 8 patched, 4 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -374,6 +374,20 @@ Lesson: Read the trace: the numbers tell the story.
 - bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
 - bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
 
+## salary-stream v1 broken by break-salary-stream-v1-force-feed
+
+Incident: break-salary-stream-v1-force-feed (exploit, open, severity critical).
+salary-stream v1 broken by break-salary-stream-v1-force-feed — break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
+
+What went wrong: break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
+How it was patched: No patch exists in the repo yet.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
+
 ## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve
 
 Incident: break-sealed-bid-auction-v1-below-reserve (exploit, open, severity critical).
@@ -389,6 +403,28 @@ Lesson: Read the trace: the numbers tell the story.
 - alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
 - alice calls revealBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
 - seller calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+
+## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-unsolicited-payment
+
+Incident: break-sealed-bid-auction-v1-unsolicited-payment (exploit, open, severity critical).
+sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-unsolicited-payment — break-sealed-bid-auction-v1-unsolicited-payment runs a deterministic script against sealed-bid-auction v1 and tries to break its auction-f
+
+What went wrong: break-sealed-bid-auction-v1-unsolicited-payment runs a deterministic script against sealed-bid-auction v1 and tries to break its auction-funds-conserved invariant.
+How it was patched: No patch exists in the repo yet.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- dave calls createAuction. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
+- bob calls commitBid. The meter reads 1,300 USDX against 0 USDX; everything still adds up.
+- carol calls commitBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
+- alice calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
+- bob calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
+- carol calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
+- dave calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- mallory calls createStream. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- mallory calls cancelStream. The meter reads 10 USDX against 0 USDX; everything still adds up.
 
 ## Health table (final reading of each run)
 
@@ -413,4 +449,6 @@ Lesson: Read the trace: the numbers tell the story.
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
 | break-bonding-curve-v1-reserve-overflow | before | 200000000000000 | 0 | USDX | holds |
+| break-salary-stream-v1-force-feed | before | 2000 | 0 | USDX | holds |
 | break-sealed-bid-auction-v1-below-reserve | before | 0 | 0 | USDX | holds |
+| break-sealed-bid-auction-v1-unsolicited-payment | before | 10 | 0 | USDX | holds |

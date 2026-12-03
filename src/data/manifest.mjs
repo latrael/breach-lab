@@ -256,10 +256,22 @@ export const exploits = [
     "invariant": "cash-covers-supply"
   },
   {
+    "id": "break-salary-stream-v1-force-feed",
+    "contract": "salary-stream",
+    "version": "v1",
+    "invariant": "streams-conserve-funds"
+  },
+  {
     "id": "break-sealed-bid-auction-v1-below-reserve",
     "contract": "sealed-bid-auction",
     "version": "v1",
     "invariant": "winner-meets-reserve"
+  },
+  {
+    "id": "break-sealed-bid-auction-v1-unsolicited-payment",
+    "contract": "sealed-bid-auction",
+    "version": "v1",
+    "invariant": "auction-funds-conserved"
   },
   {
     "id": "break-share-vault-v1",

@@ -11026,6 +11026,168 @@
       }
     },
     {
+      "id": "break-salary-stream-v1-force-feed",
+      "kind": "exploit",
+      "status": "open",
+      "title": "salary-stream v1 broken by break-salary-stream-v1-force-feed",
+      "tldr": "salary-stream v1 broken by break-salary-stream-v1-force-feed — break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.",
+      "whatWentWrong": "break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "acme",
+            "to": "salary-stream",
+            "method": "createStream",
+            "args": [
+              "bob",
+              1000,
+              100
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "acme",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "salary-stream",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "acme",
+                "to": "salary-stream",
+                "method": "createStream",
+                "args": [
+                  "bob",
+                  1000,
+                  100
+                ],
+                "diff": [
+                  {
+                    "address": "acme",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "salary-stream",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "donor",
+            "to": "salary-stream-donor",
+            "method": "donate",
+            "args": [
+              "salary-stream",
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "salary-stream",
+                "token": "USDX",
+                "before": 1000,
+                "after": 2000,
+                "delta": 1000
+              },
+              {
+                "address": "salary-stream-donor",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "donor",
+                "to": "salary-stream-donor",
+                "method": "donate",
+                "args": [
+                  "salary-stream",
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "salary-stream",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 2000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "salary-stream-donor",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "acme",
+            "action": "acme calls createStream",
+            "caption": "acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "donor",
+            "action": "donor calls donate",
+            "caption": "donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2000,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-sealed-bid-auction-v1-below-reserve",
       "kind": "exploit",
       "status": "open",
@@ -11267,6 +11429,656 @@
             "caption": "seller calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.",
             "invariantHeld": true,
             "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
+      "id": "break-sealed-bid-auction-v1-unsolicited-payment",
+      "kind": "exploit",
+      "status": "open",
+      "title": "sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-unsolicited-payment",
+      "tldr": "sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-unsolicited-payment — break-sealed-bid-auction-v1-unsolicited-payment runs a deterministic script against sealed-bid-auction v1 and tries to break its auction-f",
+      "whatWentWrong": "break-sealed-bid-auction-v1-unsolicited-payment runs a deterministic script against sealed-bid-auction v1 and tries to break its auction-funds-conserved invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "dave",
+            "to": "sealed-bid-auction",
+            "method": "createAuction",
+            "args": [
+              "Vintage clock",
+              100,
+              100,
+              100
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "dave",
+                "to": "sealed-bid-auction",
+                "method": "createAuction",
+                "args": [
+                  "Vintage clock",
+                  100,
+                  100,
+                  100
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "sealed-bid-auction",
+            "method": "commitBid",
+            "args": [
+              0,
+              "4f7a63dc",
+              500
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 5000,
+                "after": 4500,
+                "delta": -500
+              },
+              {
+                "address": "sealed-bid-auction",
+                "token": "USDX",
+                "before": 0,
+                "after": 500,
+                "delta": 500
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "sealed-bid-auction",
+                "method": "commitBid",
+                "args": [
+                  0,
+                  "4f7a63dc",
+                  500
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 5000,
+                    "after": 4500,
+                    "delta": -500
+                  },
+                  {
+                    "address": "sealed-bid-auction",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 500,
+                    "delta": 500
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "sealed-bid-auction",
+            "method": "commitBid",
+            "args": [
+              0,
+              "d22ea3d4",
+              800
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 5000,
+                "after": 4200,
+                "delta": -800
+              },
+              {
+                "address": "sealed-bid-auction",
+                "token": "USDX",
+                "before": 500,
+                "after": 1300,
+                "delta": 800
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "sealed-bid-auction",
+                "method": "commitBid",
+                "args": [
+                  0,
+                  "d22ea3d4",
+                  800
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 5000,
+                    "after": 4200,
+                    "delta": -800
+                  },
+                  {
+                    "address": "sealed-bid-auction",
+                    "token": "USDX",
+                    "before": 500,
+                    "after": 1300,
+                    "delta": 800
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "carol",
+            "to": "sealed-bid-auction",
+            "method": "commitBid",
+            "args": [
+              0,
+              "adb4eb3c",
+              300
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "carol",
+                "token": "USDX",
+                "before": 5000,
+                "after": 4700,
+                "delta": -300
+              },
+              {
+                "address": "sealed-bid-auction",
+                "token": "USDX",
+                "before": 1300,
+                "after": 1600,
+                "delta": 300
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "carol",
+                "to": "sealed-bid-auction",
+                "method": "commitBid",
+                "args": [
+                  0,
+                  "adb4eb3c",
+                  300
+                ],
+                "diff": [
+                  {
+                    "address": "carol",
+                    "token": "USDX",
+                    "before": 5000,
+                    "after": 4700,
+                    "delta": -300
+                  },
+                  {
+                    "address": "sealed-bid-auction",
+                    "token": "USDX",
+                    "before": 1300,
+                    "after": 1600,
+                    "delta": 300
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 4,
+            "now": 100,
+            "block": 1,
+            "from": "alice",
+            "to": "sealed-bid-auction",
+            "method": "revealBid",
+            "args": [
+              0,
+              500,
+              "salt-a"
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 100,
+                "block": 1,
+                "from": "alice",
+                "to": "sealed-bid-auction",
+                "method": "revealBid",
+                "args": [
+                  0,
+                  500,
+                  "salt-a"
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 5,
+            "now": 100,
+            "block": 1,
+            "from": "bob",
+            "to": "sealed-bid-auction",
+            "method": "revealBid",
+            "args": [
+              0,
+              800,
+              "salt-b"
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 100,
+                "block": 1,
+                "from": "bob",
+                "to": "sealed-bid-auction",
+                "method": "revealBid",
+                "args": [
+                  0,
+                  800,
+                  "salt-b"
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 6,
+            "now": 100,
+            "block": 1,
+            "from": "carol",
+            "to": "sealed-bid-auction",
+            "method": "revealBid",
+            "args": [
+              0,
+              300,
+              "salt-c"
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 100,
+                "block": 1,
+                "from": "carol",
+                "to": "sealed-bid-auction",
+                "method": "revealBid",
+                "args": [
+                  0,
+                  300,
+                  "salt-c"
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 7,
+            "now": 200,
+            "block": 2,
+            "from": "dave",
+            "to": "sealed-bid-auction",
+            "method": "settle",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 4500,
+                "after": 5000,
+                "delta": 500
+              },
+              {
+                "address": "carol",
+                "token": "USDX",
+                "before": 4700,
+                "after": 5000,
+                "delta": 300
+              },
+              {
+                "address": "dave",
+                "token": "USDX",
+                "before": 0,
+                "after": 800,
+                "delta": 800
+              },
+              {
+                "address": "sealed-bid-auction",
+                "token": "USDX",
+                "before": 1600,
+                "after": 0,
+                "delta": -1600
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 200,
+                "block": 2,
+                "from": "dave",
+                "to": "sealed-bid-auction",
+                "method": "settle",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 4500,
+                    "after": 5000,
+                    "delta": 500
+                  },
+                  {
+                    "address": "carol",
+                    "token": "USDX",
+                    "before": 4700,
+                    "after": 5000,
+                    "delta": 300
+                  },
+                  {
+                    "address": "dave",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 800,
+                    "delta": 800
+                  },
+                  {
+                    "address": "sealed-bid-auction",
+                    "token": "USDX",
+                    "before": 1600,
+                    "after": 0,
+                    "delta": -1600
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 8,
+            "now": 200,
+            "block": 2,
+            "from": "mallory",
+            "to": "payroll",
+            "method": "createStream",
+            "args": [
+              "sealed-bid-auction",
+              10,
+              10
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "mallory",
+                "token": "USDX",
+                "before": 10,
+                "after": 0,
+                "delta": -10
+              },
+              {
+                "address": "payroll",
+                "token": "USDX",
+                "before": 0,
+                "after": 10,
+                "delta": 10
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 200,
+                "block": 2,
+                "from": "mallory",
+                "to": "payroll",
+                "method": "createStream",
+                "args": [
+                  "sealed-bid-auction",
+                  10,
+                  10
+                ],
+                "diff": [
+                  {
+                    "address": "mallory",
+                    "token": "USDX",
+                    "before": 10,
+                    "after": 0,
+                    "delta": -10
+                  },
+                  {
+                    "address": "payroll",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 10,
+                    "delta": 10
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 9,
+            "now": 210,
+            "block": 3,
+            "from": "mallory",
+            "to": "payroll",
+            "method": "cancelStream",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "payroll",
+                "token": "USDX",
+                "before": 10,
+                "after": 0,
+                "delta": -10
+              },
+              {
+                "address": "sealed-bid-auction",
+                "token": "USDX",
+                "before": 0,
+                "after": 10,
+                "delta": 10
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 210,
+                "block": 3,
+                "from": "mallory",
+                "to": "payroll",
+                "method": "cancelStream",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "payroll",
+                    "token": "USDX",
+                    "before": 10,
+                    "after": 0,
+                    "delta": -10
+                  },
+                  {
+                    "address": "sealed-bid-auction",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 10,
+                    "delta": 10
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "dave",
+            "action": "dave calls createAuction",
+            "caption": "dave calls createAuction. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice calls commitBid",
+            "caption": "alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 500,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "bob",
+            "action": "bob calls commitBid",
+            "caption": "bob calls commitBid. The meter reads 1,300 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1300,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "carol",
+            "action": "carol calls commitBid",
+            "caption": "carol calls commitBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1600,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 4,
+            "actor": "alice",
+            "action": "alice calls revealBid",
+            "caption": "alice calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1600,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 5,
+            "actor": "bob",
+            "action": "bob calls revealBid",
+            "caption": "bob calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1600,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 6,
+            "actor": "carol",
+            "action": "carol calls revealBid",
+            "caption": "carol calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1600,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 7,
+            "actor": "dave",
+            "action": "dave calls settle",
+            "caption": "dave calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 8,
+            "actor": "mallory",
+            "action": "mallory calls createStream",
+            "caption": "mallory calls createStream. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 9,
+            "actor": "mallory",
+            "action": "mallory calls cancelStream",
+            "caption": "mallory calls cancelStream. The meter reads 10 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 10,
             "accounted": 0,
             "unit": "USDX"
           }
@@ -12899,8 +13711,8 @@
   ],
   "summaryStats": {
     "contracts": 15,
-    "exploits": 10,
+    "exploits": 12,
     "patched": 8,
-    "open": 2
+    "open": 4
   }
 }
