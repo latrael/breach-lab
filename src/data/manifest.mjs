@@ -23,12 +23,13 @@ export const contracts = [
   {
     "id": "bonding-curve",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Bonding Curve",
-      "summary": "Linear bonding curve that mints CURVE tokens against a USDX reserve at a price rising with supply, with exact reserve accounting.",
+      "summary": "Linear bonding curve that mints CURVE tokens against a USDX reserve at a price rising with supply, with exact reserve accounting, self-call rejection, safe-integer bounds and prototype-key-safe addressing.",
       "category": "exchange",
       "dependsOn": []
     }
@@ -89,6 +90,19 @@ export const contracts = [
     }
   },
   {
+    "id": "grain-silo-coop",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Grain Silo Coop",
+      "summary": "Farmers store WHEAT in a shared silo for pro-rata shares; per-epoch spoilage (raised by inspector moisture readings) is burned and borne by every member through the share price, with a mass balance that always closes.",
+      "category": "cooperative",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "lending-pool",
     "versions": [
       "v1",
@@ -134,6 +148,19 @@ export const contracts = [
     }
   },
   {
+    "id": "quadratic-grant-pool",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Quadratic Grant Pool",
+      "summary": "Round-based quadratic funding: a steward escrows a matching pool, donors fund listed projects, and finalisation splits the pool by the square of each project's summed square-root donations, capped per project, with every remainder returned to the steward.",
+      "category": "public-goods",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "rental-deposit-escrow",
     "versions": [
       "v1"
@@ -162,9 +189,10 @@ export const contracts = [
   {
     "id": "sealed-bid-auction",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Sealed-Bid Auction",
       "summary": "Commit/reveal sealed-bid auction: bidders lock a USDX deposit behind a hash commitment, reveal bid and salt in a later window, and settlement pays the highest bid meeting the reserve to the seller while refunding every other deposit in full.",
@@ -301,6 +329,12 @@ export const patches = [
     "version": "v3"
   },
   {
+    "id": "patch-bonding-curve-v2",
+    "exploit": "break-bonding-curve-v1-reserve-overflow",
+    "contract": "bonding-curve",
+    "version": "v2"
+  },
+  {
     "id": "patch-flash-loan-router-v2",
     "exploit": "break-flash-loan-router-v1",
     "contract": "flash-loan-router",
@@ -323,6 +357,12 @@ export const patches = [
     "exploit": "break-lending-pool-v2-self-supply",
     "contract": "lending-pool",
     "version": "v3"
+  },
+  {
+    "id": "patch-sealed-bid-auction-v2",
+    "exploit": "break-sealed-bid-auction-v1-below-reserve",
+    "contract": "sealed-bid-auction",
+    "version": "v2"
   },
   {
     "id": "patch-share-vault-v2",

@@ -696,12 +696,12 @@
     {
       "id": "break-bonding-curve-v1-reserve-overflow",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "bonding-curve v1 broken by break-bonding-curve-v1-reserve-overflow",
       "tldr": "bonding-curve v1 broken by break-bonding-curve-v1-reserve-overflow — break-bonding-curve-v1-reserve-overflow runs a deterministic script against bonding-curve v1 and tries to break its reserve-integral invariant.",
       "whatWentWrong": "break-bonding-curve-v1-reserve-overflow runs a deterministic script against bonding-curve v1 and tries to break its reserve-integral invariant.",
-      "howPatched": "No patch exists in the repo yet.",
-      "severity": "critical",
+      "howPatched": "A patch exists in the repo: see the after run for the fixed behaviour.",
+      "severity": "high",
       "lesson": "Read the trace: the numbers tell the story.",
       "before": {
         "label": "v1",
@@ -8299,6 +8299,3739 @@
             "unit": "USDX"
           }
         ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 4,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 5,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 6,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 7,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 8,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 9,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 10,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 11,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 12,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 13,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 14,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 15,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 16,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 17,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 18,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 19,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 20,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 21,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 22,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 23,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 24,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 25,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 26,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 27,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 28,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 29,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 30,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 31,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 32,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 33,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 34,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 35,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 36,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 37,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 38,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 39,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 40,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 41,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 42,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 43,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 44,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 45,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 46,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 47,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 48,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 49,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 50,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 51,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 52,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 53,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 54,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 55,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 56,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 57,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 58,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 59,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 60,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 61,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 62,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 63,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 64,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 65,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 66,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 67,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 68,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 69,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 70,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 71,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 72,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 73,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 74,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 75,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 76,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 77,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 78,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 79,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 80,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 81,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 82,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 83,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 84,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 85,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 86,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 87,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 88,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 89,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 90,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 91,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 92,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 93,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 94,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 95,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 96,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 97,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 98,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 99,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 100,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 101,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 102,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 103,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 104,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 105,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 106,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 107,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 108,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 109,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 110,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 111,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 112,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 113,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 114,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 115,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 116,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 117,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 118,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 119,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 120,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 121,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 122,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 123,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 124,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 125,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 126,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 127,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 128,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 129,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 130,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 131,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 132,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 133,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 134,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1000000
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 135,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 136,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          },
+          {
+            "index": 137,
+            "now": 0,
+            "block": 0,
+            "from": "bonding-curve",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              1
+            ],
+            "ok": false,
+            "error": "buy cannot be called by the curve itself",
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 4,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 5,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 6,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 7,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 8,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 9,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 10,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 11,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 12,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 13,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 14,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 15,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 16,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 17,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 18,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 19,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 20,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 21,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 22,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 23,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 24,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 25,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 26,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 27,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 28,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 29,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 30,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 31,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 32,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 33,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 34,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 35,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 36,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 37,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 38,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 39,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 40,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 41,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 42,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 43,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 44,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 45,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 46,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 47,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 48,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 49,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 50,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 51,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 52,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 53,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 54,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 55,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 56,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 57,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 58,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 59,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 60,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 61,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 62,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 63,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 64,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 65,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 66,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 67,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 68,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 69,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 70,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 71,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 72,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 73,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 74,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 75,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 76,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 77,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 78,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 79,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 80,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 81,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 82,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 83,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 84,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 85,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 86,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 87,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 88,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 89,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 90,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 91,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 92,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 93,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 94,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 95,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 96,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 97,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 98,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 99,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 100,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 101,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 102,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 103,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 104,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 105,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 106,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 107,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 108,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 109,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 110,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 111,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 112,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 113,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 114,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 115,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 116,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 117,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 118,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 119,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 120,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 121,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 122,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 123,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 124,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 125,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 126,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 127,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 128,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 129,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 130,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 131,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 132,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 133,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 134,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 135,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 136,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 137,
+            "actor": "bonding-curve",
+            "action": "bonding-curve calls buy",
+            "caption": "bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 200000000000000,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
       }
     },
     {
@@ -13710,9 +17443,9 @@
     }
   ],
   "summaryStats": {
-    "contracts": 15,
+    "contracts": 17,
     "exploits": 12,
-    "patched": 8,
-    "open": 4
+    "patched": 9,
+    "open": 3
   }
 }
