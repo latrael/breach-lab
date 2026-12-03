@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 17 contracts and 14 exploits: 9 patched, 5 still open.
+The museum holds 19 contracts and 14 exploits: 10 patched, 4 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -440,6 +440,25 @@ Lesson: Read the trace: the numbers tell the story.
 - lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
+## salary-stream v1 broken by break-salary-stream-v1-force-feed
+
+Incident: break-salary-stream-v1-force-feed (exploit, patched, severity high).
+salary-stream v1 broken by break-salary-stream-v1-force-feed — break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
+
+What went wrong: break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
+
+### After the patch
+
+- acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
+
 ## When the numbers stop adding up
 
 Incident: break-share-vault-v1 (exploit, patched, severity critical).
@@ -529,20 +548,6 @@ Lesson: Read the trace: the numbers tell the story.
 - steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 - attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.
 
-## salary-stream v1 broken by break-salary-stream-v1-force-feed
-
-Incident: break-salary-stream-v1-force-feed (exploit, open, severity critical).
-salary-stream v1 broken by break-salary-stream-v1-force-feed — break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
-
-What went wrong: break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
-
-### How it happened
-
-- acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
-
 ## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve
 
 Incident: break-sealed-bid-auction-v1-below-reserve (exploit, open, severity critical).
@@ -620,6 +625,8 @@ Lesson: Read the trace: the numbers tell the story.
 | break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
 | break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
 | break-lending-pool-v2-self-supply | after | 1000 | 1000 | USDX | holds |
+| break-salary-stream-v1-force-feed | before | 2000 | 0 | USDX | holds |
+| break-salary-stream-v1-force-feed | after | 2000 | 0 | USDX | holds |
 | break-share-vault-v1 | before | 9007199254742256 | 9007199254742254 | vSHARE | FAILS |
 | break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
 | break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |
@@ -627,7 +634,6 @@ Lesson: Read the trace: the numbers tell the story.
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
 | break-quadratic-grant-pool-v1-forced-donation | before | 1001 | 0 | USDX | holds |
-| break-salary-stream-v1-force-feed | before | 2000 | 0 | USDX | holds |
 | break-sealed-bid-auction-v1-below-reserve | before | 0 | 0 | USDX | holds |
 | break-sealed-bid-auction-v1-unsolicited-payment | before | 10 | 0 | USDX | holds |
 | break-sealed-bid-auction-v2-force-feed | before | 500 | 0 | USDX | holds |

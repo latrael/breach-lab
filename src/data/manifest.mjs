@@ -61,6 +61,19 @@ export const contracts = [
     }
   },
   {
+    "id": "fishery-quota-registry",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Fishery Quota Registry",
+      "summary": "Catch limits split into permanent transferable shares: holders draw seasonal quota, a dock observer records landings, and fish landed over quota is fined and taken off next season's limit.",
+      "category": "natural-resources",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "flash-loan-router",
     "versions": [
       "v1",
@@ -133,6 +146,19 @@ export const contracts = [
     }
   },
   {
+    "id": "parametric-crop-insurance",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Parametric Crop Insurance",
+      "summary": "Fully collateralized drought-index insurance pool with underwriter shares, locked policy liabilities, oracle rainfall attestation, and deterministic settlement.",
+      "category": "insurance",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "price-oracle",
     "versions": [
       "v1"
@@ -176,9 +202,10 @@ export const contracts = [
   {
     "id": "salary-stream",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Salary Stream",
       "summary": "Linear payment streaming: an employer funds USDX that vests per second for one employee, who withdraws only the vested amount; cancelling pays out vested remainder and refunds the rest.",
@@ -369,6 +396,12 @@ export const patches = [
     "exploit": "break-lending-pool-v2-self-supply",
     "contract": "lending-pool",
     "version": "v3"
+  },
+  {
+    "id": "patch-salary-stream-v2",
+    "exploit": "break-salary-stream-v1-force-feed",
+    "contract": "salary-stream",
+    "version": "v2"
   },
   {
     "id": "patch-sealed-bid-auction-v2",

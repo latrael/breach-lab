@@ -14943,15 +14943,166 @@
     {
       "id": "break-salary-stream-v1-force-feed",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "salary-stream v1 broken by break-salary-stream-v1-force-feed",
       "tldr": "salary-stream v1 broken by break-salary-stream-v1-force-feed — break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.",
       "whatWentWrong": "break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.",
-      "howPatched": "No patch exists in the repo yet.",
-      "severity": "critical",
+      "howPatched": "A patch exists in the repo: see the after run for the fixed behaviour.",
+      "severity": "high",
       "lesson": "Read the trace: the numbers tell the story.",
       "before": {
         "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "acme",
+            "to": "salary-stream",
+            "method": "createStream",
+            "args": [
+              "bob",
+              1000,
+              100
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "acme",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "salary-stream",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "acme",
+                "to": "salary-stream",
+                "method": "createStream",
+                "args": [
+                  "bob",
+                  1000,
+                  100
+                ],
+                "diff": [
+                  {
+                    "address": "acme",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "salary-stream",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "donor",
+            "to": "salary-stream-donor",
+            "method": "donate",
+            "args": [
+              "salary-stream",
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "salary-stream",
+                "token": "USDX",
+                "before": 1000,
+                "after": 2000,
+                "delta": 1000
+              },
+              {
+                "address": "salary-stream-donor",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "donor",
+                "to": "salary-stream-donor",
+                "method": "donate",
+                "args": [
+                  "salary-stream",
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "salary-stream",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 2000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "salary-stream-donor",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "acme",
+            "action": "acme calls createStream",
+            "caption": "acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "donor",
+            "action": "donor calls donate",
+            "caption": "donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2000,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      },
+      "after": {
+        "label": "v2",
         "transactions": [
           {
             "index": 0,
@@ -18204,9 +18355,9 @@
     }
   ],
   "summaryStats": {
-    "contracts": 17,
+    "contracts": 19,
     "exploits": 14,
-    "patched": 9,
-    "open": 5
+    "patched": 10,
+    "open": 4
   }
 }
