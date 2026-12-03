@@ -358,6 +358,194 @@
       }
     },
     {
+      "id": "break-amm-swap-v2",
+      "kind": "exploit",
+      "status": "open",
+      "title": "amm-swap v2 broken by break-amm-swap-v2",
+      "tldr": "amm-swap v2 broken by break-amm-swap-v2 — break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.",
+      "whatWentWrong": "break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "amm-swap",
+            "method": "addLiquidity",
+            "args": [
+              1000,
+              2000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 2000,
+                "after": 0,
+                "delta": -2000
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "alice",
+                "token": "aLP:amm-swap",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 2000,
+                "delta": 2000
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "amm-swap",
+                "method": "addLiquidity",
+                "args": [
+                  1000,
+                  2000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 2000,
+                    "after": 0,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "alice",
+                    "token": "aLP:amm-swap",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 2000,
+                    "delta": 2000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "amm-swap",
+            "to": "amm-swap",
+            "method": "addLiquidity",
+            "args": [
+              1000,
+              2000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "amm-swap",
+                "token": "aLP:amm-swap",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "amm-swap",
+                "to": "amm-swap",
+                "method": "addLiquidity",
+                "args": [
+                  1000,
+                  2000
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "aLP:amm-swap",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice adds 1000 USDX and 2000 GOLDX as liquidity",
+            "caption": "alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "amm-swap",
+            "action": "amm-swap adds 1000 USDX and 2000 GOLDX as liquidity",
+            "caption": "amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-defi-suite-v1",
       "kind": "exploit",
       "status": "patched",
@@ -3816,12 +4004,285 @@
           }
         ]
       }
+    },
+    {
+      "id": "break-timelock-vault-v2-inherited-key",
+      "kind": "exploit",
+      "status": "open",
+      "title": "timelock-vault v2 broken by break-timelock-vault-v2-inherited-key",
+      "tldr": "timelock-vault v2 broken by break-timelock-vault-v2-inherited-key — break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.",
+      "whatWentWrong": "break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "admin",
+            "to": "timelock-vault",
+            "method": "configure",
+            "args": [
+              600
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "admin",
+                "to": "timelock-vault",
+                "method": "configure",
+                "args": [
+                  600
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "timelock-vault",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "timelock-vault",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "timelock-vault",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "timelock-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "constructor",
+            "to": "timelock-vault",
+            "method": "queueWithdraw",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "constructor",
+                "to": "timelock-vault",
+                "method": "queueWithdraw",
+                "args": [
+                  1000
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 600,
+            "block": 1,
+            "from": "constructor",
+            "to": "timelock-vault",
+            "method": "executeWithdraw",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "constructor",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "timelock-vault",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 600,
+                "block": 1,
+                "from": "constructor",
+                "to": "timelock-vault",
+                "method": "executeWithdraw",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "constructor",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "timelock-vault",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 4,
+            "now": 600,
+            "block": 1,
+            "from": "constructor",
+            "to": "timelock-vault",
+            "method": "queueWithdraw",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 600,
+                "block": 1,
+                "from": "constructor",
+                "to": "timelock-vault",
+                "method": "queueWithdraw",
+                "args": [
+                  1000
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "admin",
+            "action": "admin configures 600",
+            "caption": "admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice deposits 1000 USDX",
+            "caption": "alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "constructor",
+            "action": "constructor queues a 1000 USDX withdrawal",
+            "caption": "constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "constructor",
+            "action": "constructor executes withdrawal request #0",
+            "caption": "constructor executes withdrawal request #0. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 4,
+            "actor": "constructor",
+            "action": "constructor queues a 1000 USDX withdrawal",
+            "caption": "constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 0 USDX — and right here the books break: the contract can no longer show it holds what it owes.",
+            "invariantHeld": false,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
     }
   ],
   "summaryStats": {
-    "contracts": 8,
-    "exploits": 4,
+    "contracts": 11,
+    "exploits": 6,
     "patched": 4,
-    "open": 0
+    "open": 2
   }
 }

@@ -11,6 +11,7 @@
 // Plain ES module, zero external dependencies, no network access.
 
 import { mountMuseum } from './page/museum-ui.mjs';
+import { mountLiveChain } from './page/live-chain.mjs';
 import { narratives } from './data/narratives.mjs';
 import { incidents } from './data/incidents.mjs';
 import { renderSandbox } from './page/sandbox.mjs';
@@ -135,7 +136,14 @@ export function mountAgentTools(doc = globalThis.document) {
   return api;
 }
 
+export { mountLiveChain };
+
 if (globalThis.document) {
   mountMuseum(globalThis.document);
   mountAgentTools(globalThis.document);
+  try {
+    mountLiveChain(globalThis.document);
+  } catch {
+    // Keep offline museum views intact if live explorer mount fails.
+  }
 }

@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 8 contracts and 4 exploits: 4 patched, 0 still open.
+The museum holds 11 contracts and 6 exploits: 4 patched, 2 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -142,6 +142,37 @@ Lesson: When money leaves, every copy of the number that described it has to lea
 - alice queues a 1000 USDX withdrawal. The meter reads 0 USDX against 600 USDX; everything still adds up.
 - alice executes withdrawal request #1. The meter reads 0 USDX against 600 USDX; everything still adds up.
 
+## amm-swap v2 broken by break-amm-swap-v2
+
+Incident: break-amm-swap-v2 (exploit, open, severity critical).
+amm-swap v2 broken by break-amm-swap-v2 — break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
+
+What went wrong: break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
+How it was patched: No patch exists in the repo yet.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+
+## timelock-vault v2 broken by break-timelock-vault-v2-inherited-key
+
+Incident: break-timelock-vault-v2-inherited-key (exploit, open, severity critical).
+timelock-vault v2 broken by break-timelock-vault-v2-inherited-key — break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
+
+What went wrong: break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
+How it was patched: No patch exists in the repo yet.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- admin configures 600. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- constructor executes withdrawal request #0. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 0 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+
 ## Health table (final reading of each run)
 
 | incident | run | actual | accounted | unit | invariant |
@@ -156,3 +187,5 @@ Lesson: When money leaves, every copy of the number that described it has to lea
 | break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
 | break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
+| break-amm-swap-v2 | before | 1000 | 0 | USDX | holds |
+| break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |

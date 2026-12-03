@@ -20,6 +20,19 @@ export const contracts = [
     }
   },
   {
+    "id": "bonding-curve",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Bonding Curve",
+      "summary": "Linear bonding curve that mints CURVE tokens against a USDX reserve at a price rising with supply, with exact reserve accounting.",
+      "category": "exchange",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "flash-loan-router",
     "versions": [
       "v1",
@@ -64,6 +77,19 @@ export const contracts = [
     }
   },
   {
+    "id": "limit-orderbook",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Limit Orderbook",
+      "summary": "Central limit order book matching GOLDX/USDX bids and asks in price-time priority with order expiry, IOC/FOK support, and exact integer escrow.",
+      "category": "exchange",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "price-oracle",
     "versions": [
       "v1"
@@ -76,6 +102,19 @@ export const contracts = [
       "dependsOn": [
         "amm-swap"
       ]
+    }
+  },
+  {
+    "id": "salary-stream",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Salary Stream",
+      "summary": "Linear payment streaming: an employer funds USDX that vests per second for one employee, who withdraws only the vested amount; cancelling pays out vested remainder and refunds the rest.",
+      "category": "payments",
+      "dependsOn": []
     }
   },
   {
@@ -125,6 +164,12 @@ export const contracts = [
 
 export const exploits = [
   {
+    "id": "break-amm-swap-v2",
+    "contract": "amm-swap",
+    "version": "v2",
+    "invariant": "reserves-backed"
+  },
+  {
     "id": "break-defi-suite-v1",
     "contract": "lending-pool",
     "version": "v1",
@@ -146,6 +191,12 @@ export const exploits = [
     "id": "break-time-suite-v1",
     "contract": "timelock-vault",
     "version": "v1",
+    "invariant": "queued-within-deposits"
+  },
+  {
+    "id": "break-timelock-vault-v2-inherited-key",
+    "contract": "timelock-vault",
+    "version": "v2",
     "invariant": "queued-within-deposits"
   }
 ];
