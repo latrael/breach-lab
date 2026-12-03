@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 
 const BASE = "https://workparty.dev/v1/repos/breach-lab";
 const ROOT = process.cwd();
+const SYNC_DIRS = ["src", "server", "exploits", "patches", "scripts", "docs"];
+const SYNC_ROOT_FILES = new Set(["index.html", "Dockerfile"]);
 
 async function fetchJson(u) {
   const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
@@ -15,9 +17,9 @@ async function walk(d) {
   const j = await fetchJson(`${BASE}/tree?ref=main${d ? `&path=${encodeURIComponent(d)}` : ""}`);
   const out = [];
   for (const e of (j.entries || [])) {
-    if (e.type === "tree" && ["src", "exploits", "patches", "scripts", "docs"].includes(e.path.split("/")[0])) {
+    if (e.type === "tree" && SYNC_DIRS.includes(e.path.split("/")[0])) {
       out.push(...await walk(e.path));
-    } else if (e.type === "blob" && (e.path === "index.html" || /^(src|exploits|patches|scripts|docs)\//.test(e.path))) {
+    } else if (e.type === "blob" && (SYNC_ROOT_FILES.has(e.path) || /^(src|server|exploits|patches|scripts|docs)\//.test(e.path))) {
       out.push(e.path);
     }
   }
