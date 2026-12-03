@@ -694,6 +694,462 @@
       }
     },
     {
+      "id": "break-amm-swap-v3-cross-pool-drain",
+      "kind": "exploit",
+      "status": "open",
+      "title": "amm-swap v3 broken by break-amm-swap-v3-cross-pool-drain",
+      "tldr": "amm-swap v3 broken by break-amm-swap-v3-cross-pool-drain — break-amm-swap-v3-cross-pool-drain runs a deterministic script against amm-swap v3 and tries to break its reserves-backed invariant.",
+      "whatWentWrong": "break-amm-swap-v3-cross-pool-drain runs a deterministic script against amm-swap v3 and tries to break its reserves-backed invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v3",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "amm-swap",
+            "method": "addLiquidity",
+            "args": [
+              10000,
+              20000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 100000,
+                "after": 80000,
+                "delta": -20000
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 100000,
+                "after": 90000,
+                "delta": -10000
+              },
+              {
+                "address": "alice",
+                "token": "aLP:amm-swap",
+                "before": 0,
+                "after": 10000,
+                "delta": 10000
+              },
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 20000,
+                "delta": 20000
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 0,
+                "after": 10000,
+                "delta": 10000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "amm-swap",
+                "method": "addLiquidity",
+                "args": [
+                  10000,
+                  20000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 100000,
+                    "after": 80000,
+                    "delta": -20000
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 90000,
+                    "delta": -10000
+                  },
+                  {
+                    "address": "alice",
+                    "token": "aLP:amm-swap",
+                    "before": 0,
+                    "after": 10000,
+                    "delta": 10000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 20000,
+                    "delta": 20000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 10000,
+                    "delta": 10000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "amm-swap",
+            "method": "swap",
+            "args": [
+              "USDX",
+              1000,
+              1
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 80000,
+                "after": 81813,
+                "delta": 1813
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 90000,
+                "after": 89000,
+                "delta": -1000
+              },
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 20000,
+                "after": 18187,
+                "delta": -1813
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 10000,
+                "after": 11000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "amm-swap",
+                "method": "swap",
+                "args": [
+                  "USDX",
+                  1000,
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 80000,
+                    "after": 81813,
+                    "delta": 1813
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 90000,
+                    "after": 89000,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 20000,
+                    "after": 18187,
+                    "delta": -1813
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 10000,
+                    "after": 11000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "amm-swap",
+            "method": "removeLiquidity",
+            "args": [
+              5000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 81813,
+                "after": 90906,
+                "delta": 9093
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 89000,
+                "after": 94500,
+                "delta": 5500
+              },
+              {
+                "address": "alice",
+                "token": "aLP:amm-swap",
+                "before": 10000,
+                "after": 5000,
+                "delta": -5000
+              },
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 18187,
+                "after": 9094,
+                "delta": -9093
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 11000,
+                "after": 5500,
+                "delta": -5500
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "amm-swap",
+                "method": "removeLiquidity",
+                "args": [
+                  5000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 81813,
+                    "after": 90906,
+                    "delta": 9093
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 89000,
+                    "after": 94500,
+                    "delta": 5500
+                  },
+                  {
+                    "address": "alice",
+                    "token": "aLP:amm-swap",
+                    "before": 10000,
+                    "after": 5000,
+                    "delta": -5000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 18187,
+                    "after": 9094,
+                    "delta": -9093
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 11000,
+                    "after": 5500,
+                    "delta": -5500
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "amm-swap",
+            "to": "amm-swap-2",
+            "method": "addLiquidity",
+            "args": [
+              1000,
+              2000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 9094,
+                "after": 7094,
+                "delta": -2000
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 5500,
+                "after": 4500,
+                "delta": -1000
+              },
+              {
+                "address": "amm-swap",
+                "token": "aLP:amm-swap-2",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "amm-swap-2",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 2000,
+                "delta": 2000
+              },
+              {
+                "address": "amm-swap-2",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "amm-swap",
+                "to": "amm-swap-2",
+                "method": "addLiquidity",
+                "args": [
+                  1000,
+                  2000
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 9094,
+                    "after": 7094,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 5500,
+                    "after": 4500,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "aLP:amm-swap-2",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "amm-swap-2",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 2000,
+                    "delta": 2000
+                  },
+                  {
+                    "address": "amm-swap-2",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice adds 10000 USDX and 20000 GOLDX as liquidity",
+            "caption": "alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 10,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 10000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice swaps 1000 USDX on the AMM",
+            "caption": "alice swaps 1000 USDX on the AMM. The meter reads 11,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 11000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls removeLiquidity",
+            "caption": "alice calls removeLiquidity. The meter reads 5,500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5500,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "amm-swap",
+            "action": "amm-swap adds 1000 USDX and 2000 GOLDX as liquidity",
+            "caption": "amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4500,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-bonding-curve-v1-reserve-overflow",
       "kind": "exploit",
       "status": "patched",
@@ -15900,6 +16356,1231 @@
       }
     },
     {
+      "id": "break-rental-deposit-escrow-v1-impersonation-drain",
+      "kind": "exploit",
+      "status": "open",
+      "title": "rental-deposit-escrow v1 broken by break-rental-deposit-escrow-v1-impersonation-drain",
+      "tldr": "rental-deposit-escrow v1 broken by break-rental-deposit-escrow-v1-impersonation-drain — break-rental-deposit-escrow-v1-impersonation-drain runs a deterministic script against rental-deposit-escrow v1 and tries to break i",
+      "whatWentWrong": "break-rental-deposit-escrow-v1-impersonation-drain runs a deterministic script against rental-deposit-escrow v1 and tries to break its escrow-backed invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "landlord",
+            "to": "rental-deposit-escrow",
+            "method": "offer",
+            "args": [
+              "tenant-a",
+              "arbiter",
+              1500,
+              2592000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "landlord",
+                "to": "rental-deposit-escrow",
+                "method": "offer",
+                "args": [
+                  "tenant-a",
+                  "arbiter",
+                  1500,
+                  2592000
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 0,
+                "block": 0,
+                "now": 0,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseOffered",
+                "data": {
+                  "leaseId": 0,
+                  "landlord": "landlord",
+                  "tenant": "tenant-a",
+                  "deposit": 1500,
+                  "term": 2592000
+                }
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "landlord",
+            "to": "rental-deposit-escrow",
+            "method": "offer",
+            "args": [
+              "tenant-b",
+              "arbiter",
+              2000,
+              2592000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "landlord",
+                "to": "rental-deposit-escrow",
+                "method": "offer",
+                "args": [
+                  "tenant-b",
+                  "arbiter",
+                  2000,
+                  2592000
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 1,
+                "block": 0,
+                "now": 0,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseOffered",
+                "data": {
+                  "leaseId": 1,
+                  "landlord": "landlord",
+                  "tenant": "tenant-b",
+                  "deposit": 2000,
+                  "term": 2592000
+                }
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "tenant-a",
+            "to": "rental-deposit-escrow",
+            "method": "fund",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "rental-deposit-escrow",
+                "token": "USDX",
+                "before": 0,
+                "after": 1500,
+                "delta": 1500
+              },
+              {
+                "address": "tenant-a",
+                "token": "USDX",
+                "before": 1500,
+                "after": 0,
+                "delta": -1500
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "tenant-a",
+                "to": "rental-deposit-escrow",
+                "method": "fund",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1500,
+                    "delta": 1500
+                  },
+                  {
+                    "address": "tenant-a",
+                    "token": "USDX",
+                    "before": 1500,
+                    "after": 0,
+                    "delta": -1500
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 2,
+                "block": 0,
+                "now": 0,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseFunded",
+                "data": {
+                  "leaseId": 0,
+                  "endsAt": 2592000
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "tenant-b",
+            "to": "rental-deposit-escrow",
+            "method": "fund",
+            "args": [
+              1
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "rental-deposit-escrow",
+                "token": "USDX",
+                "before": 1500,
+                "after": 3500,
+                "delta": 2000
+              },
+              {
+                "address": "tenant-b",
+                "token": "USDX",
+                "before": 2000,
+                "after": 0,
+                "delta": -2000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "tenant-b",
+                "to": "rental-deposit-escrow",
+                "method": "fund",
+                "args": [
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "USDX",
+                    "before": 1500,
+                    "after": 3500,
+                    "delta": 2000
+                  },
+                  {
+                    "address": "tenant-b",
+                    "token": "USDX",
+                    "before": 2000,
+                    "after": 0,
+                    "delta": -2000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 3,
+                "block": 0,
+                "now": 0,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseFunded",
+                "data": {
+                  "leaseId": 1,
+                  "endsAt": 2592000
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "now": 2595600,
+            "block": 1,
+            "from": "landlord",
+            "to": "rental-deposit-escrow",
+            "method": "claimDeductions",
+            "args": [
+              0,
+              200,
+              "cleaning"
+            ],
+            "ok": true,
+            "gasUsed": 14,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "landlord",
+                "to": "rental-deposit-escrow",
+                "method": "claimDeductions",
+                "args": [
+                  0,
+                  200,
+                  "cleaning"
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 4,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "DeductionClaimed",
+                "data": {
+                  "leaseId": 0,
+                  "amount": 200,
+                  "reasonCode": "cleaning"
+                }
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "now": 2595600,
+            "block": 1,
+            "from": "tenant-a",
+            "to": "rental-deposit-escrow",
+            "method": "accept",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "landlord",
+                "token": "USDX",
+                "before": 0,
+                "after": 200,
+                "delta": 200
+              },
+              {
+                "address": "rental-deposit-escrow",
+                "token": "USDX",
+                "before": 3500,
+                "after": 2000,
+                "delta": -1500
+              },
+              {
+                "address": "tenant-a",
+                "token": "USDX",
+                "before": 0,
+                "after": 1300,
+                "delta": 1300
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "tenant-a",
+                "to": "rental-deposit-escrow",
+                "method": "accept",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "landlord",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 200,
+                    "delta": 200
+                  },
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "USDX",
+                    "before": 3500,
+                    "after": 2000,
+                    "delta": -1500
+                  },
+                  {
+                    "address": "tenant-a",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1300,
+                    "delta": 1300
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 5,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseSettled",
+                "data": {
+                  "leaseId": 0,
+                  "toLandlord": 200,
+                  "toTenant": 1300,
+                  "outcome": "accepted"
+                }
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "now": 2595600,
+            "block": 1,
+            "from": "landlord",
+            "to": "rental-deposit-escrow",
+            "method": "claimDeductions",
+            "args": [
+              1,
+              900,
+              "wall-damage"
+            ],
+            "ok": true,
+            "gasUsed": 14,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "landlord",
+                "to": "rental-deposit-escrow",
+                "method": "claimDeductions",
+                "args": [
+                  1,
+                  900,
+                  "wall-damage"
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 6,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "DeductionClaimed",
+                "data": {
+                  "leaseId": 1,
+                  "amount": 900,
+                  "reasonCode": "wall-damage"
+                }
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "now": 2595600,
+            "block": 1,
+            "from": "tenant-b",
+            "to": "rental-deposit-escrow",
+            "method": "dispute",
+            "args": [
+              1
+            ],
+            "ok": true,
+            "gasUsed": 14,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "tenant-b",
+                "to": "rental-deposit-escrow",
+                "method": "dispute",
+                "args": [
+                  1
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 7,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "DeductionDisputed",
+                "data": {
+                  "leaseId": 1
+                }
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "now": 2595600,
+            "block": 1,
+            "from": "arbiter",
+            "to": "rental-deposit-escrow",
+            "method": "resolve",
+            "args": [
+              1,
+              400
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "landlord",
+                "token": "USDX",
+                "before": 200,
+                "after": 600,
+                "delta": 400
+              },
+              {
+                "address": "rental-deposit-escrow",
+                "token": "USDX",
+                "before": 2000,
+                "after": 0,
+                "delta": -2000
+              },
+              {
+                "address": "tenant-b",
+                "token": "USDX",
+                "before": 0,
+                "after": 1600,
+                "delta": 1600
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "arbiter",
+                "to": "rental-deposit-escrow",
+                "method": "resolve",
+                "args": [
+                  1,
+                  400
+                ],
+                "diff": [
+                  {
+                    "address": "landlord",
+                    "token": "USDX",
+                    "before": 200,
+                    "after": 600,
+                    "delta": 400
+                  },
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "USDX",
+                    "before": 2000,
+                    "after": 0,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "tenant-b",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1600,
+                    "delta": 1600
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 8,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseSettled",
+                "data": {
+                  "leaseId": 1,
+                  "toLandlord": 400,
+                  "toTenant": 1600,
+                  "outcome": "arbitrated"
+                }
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "now": 2595600,
+            "block": 1,
+            "from": "alice",
+            "to": "amm-pool",
+            "method": "addLiquidity",
+            "args": [
+              10000,
+              20000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 100000,
+                "after": 80000,
+                "delta": -20000
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 100000,
+                "after": 90000,
+                "delta": -10000
+              },
+              {
+                "address": "alice",
+                "token": "aLP:amm-pool",
+                "before": 0,
+                "after": 10000,
+                "delta": 10000
+              },
+              {
+                "address": "amm-pool",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 20000,
+                "delta": 20000
+              },
+              {
+                "address": "amm-pool",
+                "token": "USDX",
+                "before": 0,
+                "after": 10000,
+                "delta": 10000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "alice",
+                "to": "amm-pool",
+                "method": "addLiquidity",
+                "args": [
+                  10000,
+                  20000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 100000,
+                    "after": 80000,
+                    "delta": -20000
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 90000,
+                    "delta": -10000
+                  },
+                  {
+                    "address": "alice",
+                    "token": "aLP:amm-pool",
+                    "before": 0,
+                    "after": 10000,
+                    "delta": 10000
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 20000,
+                    "delta": 20000
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 10000,
+                    "delta": 10000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 10,
+            "now": 2595600,
+            "block": 1,
+            "from": "alice",
+            "to": "amm-pool",
+            "method": "swap",
+            "args": [
+              "USDX",
+              1000,
+              1
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 80000,
+                "after": 81813,
+                "delta": 1813
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 90000,
+                "after": 89000,
+                "delta": -1000
+              },
+              {
+                "address": "amm-pool",
+                "token": "GOLDX",
+                "before": 20000,
+                "after": 18187,
+                "delta": -1813
+              },
+              {
+                "address": "amm-pool",
+                "token": "USDX",
+                "before": 10000,
+                "after": 11000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "alice",
+                "to": "amm-pool",
+                "method": "swap",
+                "args": [
+                  "USDX",
+                  1000,
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 80000,
+                    "after": 81813,
+                    "delta": 1813
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 90000,
+                    "after": 89000,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "GOLDX",
+                    "before": 20000,
+                    "after": 18187,
+                    "delta": -1813
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "USDX",
+                    "before": 10000,
+                    "after": 11000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 11,
+            "now": 2595600,
+            "block": 1,
+            "from": "alice",
+            "to": "amm-pool",
+            "method": "removeLiquidity",
+            "args": [
+              5000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 81813,
+                "after": 90906,
+                "delta": 9093
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 89000,
+                "after": 94500,
+                "delta": 5500
+              },
+              {
+                "address": "alice",
+                "token": "aLP:amm-pool",
+                "before": 10000,
+                "after": 5000,
+                "delta": -5000
+              },
+              {
+                "address": "amm-pool",
+                "token": "GOLDX",
+                "before": 18187,
+                "after": 9094,
+                "delta": -9093
+              },
+              {
+                "address": "amm-pool",
+                "token": "USDX",
+                "before": 11000,
+                "after": 5500,
+                "delta": -5500
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "alice",
+                "to": "amm-pool",
+                "method": "removeLiquidity",
+                "args": [
+                  5000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 81813,
+                    "after": 90906,
+                    "delta": 9093
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 89000,
+                    "after": 94500,
+                    "delta": 5500
+                  },
+                  {
+                    "address": "alice",
+                    "token": "aLP:amm-pool",
+                    "before": 10000,
+                    "after": 5000,
+                    "delta": -5000
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "GOLDX",
+                    "before": 18187,
+                    "after": 9094,
+                    "delta": -9093
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "USDX",
+                    "before": 11000,
+                    "after": 5500,
+                    "delta": -5500
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 12,
+            "now": 2595600,
+            "block": 1,
+            "from": "landlord",
+            "to": "rental-deposit-escrow",
+            "method": "offer",
+            "args": [
+              "tenant-c",
+              "arbiter",
+              1000,
+              2592000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "landlord",
+                "to": "rental-deposit-escrow",
+                "method": "offer",
+                "args": [
+                  "tenant-c",
+                  "arbiter",
+                  1000,
+                  2592000
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 9,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseOffered",
+                "data": {
+                  "leaseId": 2,
+                  "landlord": "landlord",
+                  "tenant": "tenant-c",
+                  "deposit": 1000,
+                  "term": 2592000
+                }
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "now": 2595600,
+            "block": 1,
+            "from": "tenant-c",
+            "to": "rental-deposit-escrow",
+            "method": "fund",
+            "args": [
+              2
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "rental-deposit-escrow",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "tenant-c",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "tenant-c",
+                "to": "rental-deposit-escrow",
+                "method": "fund",
+                "args": [
+                  2
+                ],
+                "diff": [
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "tenant-c",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 10,
+                "block": 1,
+                "now": 2595600,
+                "address": "rental-deposit-escrow",
+                "name": "LeaseFunded",
+                "data": {
+                  "leaseId": 2,
+                  "endsAt": 5187600
+                }
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "now": 2595600,
+            "block": 1,
+            "from": "rental-deposit-escrow",
+            "to": "amm-pool",
+            "method": "swap",
+            "args": [
+              "USDX",
+              1000,
+              1
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "amm-pool",
+                "token": "GOLDX",
+                "before": 9094,
+                "after": 7699,
+                "delta": -1395
+              },
+              {
+                "address": "amm-pool",
+                "token": "USDX",
+                "before": 5500,
+                "after": 6500,
+                "delta": 1000
+              },
+              {
+                "address": "rental-deposit-escrow",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 1395,
+                "delta": 1395
+              },
+              {
+                "address": "rental-deposit-escrow",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2595600,
+                "block": 1,
+                "from": "rental-deposit-escrow",
+                "to": "amm-pool",
+                "method": "swap",
+                "args": [
+                  "USDX",
+                  1000,
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "amm-pool",
+                    "token": "GOLDX",
+                    "before": 9094,
+                    "after": 7699,
+                    "delta": -1395
+                  },
+                  {
+                    "address": "amm-pool",
+                    "token": "USDX",
+                    "before": 5500,
+                    "after": 6500,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 1395,
+                    "delta": 1395
+                  },
+                  {
+                    "address": "rental-deposit-escrow",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "landlord",
+            "action": "landlord calls offer",
+            "caption": "landlord calls offer. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "landlord",
+            "action": "landlord calls offer",
+            "caption": "landlord calls offer. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "tenant-a",
+            "action": "tenant-a calls fund",
+            "caption": "tenant-a calls fund. The meter reads 1,500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1500,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "tenant-b",
+            "action": "tenant-b calls fund",
+            "caption": "tenant-b calls fund. The meter reads 3,500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 3500,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 4,
+            "actor": "landlord",
+            "action": "landlord calls claimDeductions",
+            "caption": "landlord calls claimDeductions. The meter reads 3,500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 3500,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 5,
+            "actor": "tenant-a",
+            "action": "tenant-a calls accept",
+            "caption": "tenant-a calls accept. The meter reads 2,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 6,
+            "actor": "landlord",
+            "action": "landlord calls claimDeductions",
+            "caption": "landlord calls claimDeductions. The meter reads 2,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 7,
+            "actor": "tenant-b",
+            "action": "tenant-b calls dispute",
+            "caption": "tenant-b calls dispute. The meter reads 2,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 8,
+            "actor": "arbiter",
+            "action": "arbiter calls resolve",
+            "caption": "arbiter calls resolve. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 9,
+            "actor": "alice",
+            "action": "alice adds 10000 USDX and 20000 GOLDX as liquidity",
+            "caption": "alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 10,
+            "actor": "alice",
+            "action": "alice swaps 1000 USDX on the AMM",
+            "caption": "alice swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 11,
+            "actor": "alice",
+            "action": "alice calls removeLiquidity",
+            "caption": "alice calls removeLiquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 12,
+            "actor": "landlord",
+            "action": "landlord calls offer",
+            "caption": "landlord calls offer. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 13,
+            "actor": "tenant-c",
+            "action": "tenant-c calls fund",
+            "caption": "tenant-c calls fund. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 14,
+            "actor": "rental-deposit-escrow",
+            "action": "rental-deposit-escrow swaps 1000 USDX on the AMM",
+            "caption": "rental-deposit-escrow swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-salary-stream-v1-force-feed",
       "kind": "exploit",
       "status": "patched",
@@ -19315,8 +20996,8 @@
   ],
   "summaryStats": {
     "contracts": 19,
-    "exploits": 16,
+    "exploits": 18,
     "patched": 11,
-    "open": 5
+    "open": 7
   }
 }

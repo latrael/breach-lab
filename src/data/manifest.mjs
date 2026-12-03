@@ -283,6 +283,12 @@ export const exploits = [
     "invariant": "reserves-backed"
   },
   {
+    "id": "break-amm-swap-v3-cross-pool-drain",
+    "contract": "amm-swap",
+    "version": "v3",
+    "invariant": "reserves-backed"
+  },
+  {
     "id": "break-bonding-curve-v1-reserve-overflow",
     "contract": "bonding-curve",
     "version": "v1",
@@ -329,6 +335,12 @@ export const exploits = [
     "contract": "quadratic-grant-pool",
     "version": "v1",
     "invariant": "escrow-matches-live-rounds"
+  },
+  {
+    "id": "break-rental-deposit-escrow-v1-impersonation-drain",
+    "contract": "rental-deposit-escrow",
+    "version": "v1",
+    "invariant": "escrow-backed"
   },
   {
     "id": "break-salary-stream-v1-force-feed",
