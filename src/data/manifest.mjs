@@ -34,6 +34,19 @@ export const contracts = [
     }
   },
   {
+    "id": "carbon-credit-registry",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Carbon Credit Registry",
+      "summary": "Projects register a capped vintage, an independent verifier issues tonnes in reported batches, holders transfer scoped credits and retire them for a named beneficiary with a permanent on-chain certificate.",
+      "category": "registry",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "covered-options",
     "versions": [
       "v1"
