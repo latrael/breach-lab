@@ -12035,6 +12035,190 @@
       }
     },
     {
+      "id": "break-bonding-curve-v2-shared-curve-token",
+      "kind": "exploit",
+      "status": "open",
+      "title": "bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token",
+      "tldr": "bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token — break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invarian",
+      "whatWentWrong": "break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              5
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "CURVE",
+                "before": 0,
+                "after": 5,
+                "delta": 5
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 1000,
+                "after": 940,
+                "delta": -60
+              },
+              {
+                "address": "bonding-curve",
+                "token": "USDX",
+                "before": 0,
+                "after": 60,
+                "delta": 60
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "bonding-curve",
+                "method": "buy",
+                "args": [
+                  5
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "CURVE",
+                    "before": 0,
+                    "after": 5,
+                    "delta": 5
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 940,
+                    "delta": -60
+                  },
+                  {
+                    "address": "bonding-curve",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 60,
+                    "delta": 60
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "bonding-curve-b",
+            "method": "buy",
+            "args": [
+              3
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "CURVE",
+                "before": 0,
+                "after": 3,
+                "delta": 3
+              },
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 1000,
+                "after": 967,
+                "delta": -33
+              },
+              {
+                "address": "bonding-curve-b",
+                "token": "USDX",
+                "before": 0,
+                "after": 33,
+                "delta": 33
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "bonding-curve-b",
+                "method": "buy",
+                "args": [
+                  3
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "CURVE",
+                    "before": 0,
+                    "after": 3,
+                    "delta": 3
+                  },
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 967,
+                    "delta": -33
+                  },
+                  {
+                    "address": "bonding-curve-b",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 33,
+                    "delta": 33
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice calls buy",
+            "caption": "alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 60,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "bob",
+            "action": "bob calls buy",
+            "caption": "bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 60,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-defi-suite-v1",
       "kind": "exploit",
       "status": "patched",
@@ -14759,17 +14943,792 @@
       }
     },
     {
-      "id": "break-quadratic-grant-pool-v1-forced-donation",
+      "id": "break-parametric-crop-insurance-v1-proto-underwriter",
       "kind": "exploit",
       "status": "open",
-      "title": "quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation",
-      "tldr": "quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation — break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-ma",
-      "whatWentWrong": "break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-matches-live-rounds invariant.",
+      "title": "parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter",
+      "tldr": "parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter — break-parametric-crop-insurance-v1-proto-underwriter runs a deterministic script against parametric-crop-insurance v1 and trie",
+      "whatWentWrong": "break-parametric-crop-insurance-v1-proto-underwriter runs a deterministic script against parametric-crop-insurance v1 and tries to break its capital-accounting-exact invariant.",
       "howPatched": "No patch exists in the repo yet.",
       "severity": "critical",
       "lesson": "Read the trace: the numbers tell the story.",
       "before": {
         "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "admin",
+            "to": "parametric-crop-insurance",
+            "method": "setOracle",
+            "args": [
+              "noaa-oracle"
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "admin",
+                "to": "parametric-crop-insurance",
+                "method": "setOracle",
+                "args": [
+                  "noaa-oracle"
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "underwriter1",
+            "to": "parametric-crop-insurance",
+            "method": "depositCapital",
+            "args": [
+              3000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "parametric-crop-insurance",
+                "token": "USDX",
+                "before": 0,
+                "after": 3000,
+                "delta": 3000
+              },
+              {
+                "address": "underwriter1",
+                "token": "USDX",
+                "before": 5000,
+                "after": 2000,
+                "delta": -3000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "underwriter1",
+                "to": "parametric-crop-insurance",
+                "method": "depositCapital",
+                "args": [
+                  3000
+                ],
+                "diff": [
+                  {
+                    "address": "parametric-crop-insurance",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 3000,
+                    "delta": 3000
+                  },
+                  {
+                    "address": "underwriter1",
+                    "token": "USDX",
+                    "before": 5000,
+                    "after": 2000,
+                    "delta": -3000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "farmer1",
+            "to": "parametric-crop-insurance",
+            "method": "buyPolicy",
+            "args": [
+              1000,
+              150,
+              50,
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "farmer1",
+                "token": "USDX",
+                "before": 500,
+                "after": 350,
+                "delta": -150
+              },
+              {
+                "address": "parametric-crop-insurance",
+                "token": "USDX",
+                "before": 3000,
+                "after": 3150,
+                "delta": 150
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "farmer1",
+                "to": "parametric-crop-insurance",
+                "method": "buyPolicy",
+                "args": [
+                  1000,
+                  150,
+                  50,
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "farmer1",
+                    "token": "USDX",
+                    "before": 500,
+                    "after": 350,
+                    "delta": -150
+                  },
+                  {
+                    "address": "parametric-crop-insurance",
+                    "token": "USDX",
+                    "before": 3000,
+                    "after": 3150,
+                    "delta": 150
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "farmer2",
+            "to": "parametric-crop-insurance",
+            "method": "buyPolicy",
+            "args": [
+              800,
+              120,
+              40,
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "farmer2",
+                "token": "USDX",
+                "before": 500,
+                "after": 380,
+                "delta": -120
+              },
+              {
+                "address": "parametric-crop-insurance",
+                "token": "USDX",
+                "before": 3150,
+                "after": 3270,
+                "delta": 120
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "farmer2",
+                "to": "parametric-crop-insurance",
+                "method": "buyPolicy",
+                "args": [
+                  800,
+                  120,
+                  40,
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "farmer2",
+                    "token": "USDX",
+                    "before": 500,
+                    "after": 380,
+                    "delta": -120
+                  },
+                  {
+                    "address": "parametric-crop-insurance",
+                    "token": "USDX",
+                    "before": 3150,
+                    "after": 3270,
+                    "delta": 120
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 4,
+            "now": 1000,
+            "block": 1,
+            "from": "noaa-oracle",
+            "to": "parametric-crop-insurance",
+            "method": "reportRainfall",
+            "args": [
+              0,
+              18
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 1000,
+                "block": 1,
+                "from": "noaa-oracle",
+                "to": "parametric-crop-insurance",
+                "method": "reportRainfall",
+                "args": [
+                  0,
+                  18
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 5,
+            "now": 1000,
+            "block": 1,
+            "from": "farmer1",
+            "to": "parametric-crop-insurance",
+            "method": "settlePolicy",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "farmer1",
+                "token": "USDX",
+                "before": 350,
+                "after": 1350,
+                "delta": 1000
+              },
+              {
+                "address": "parametric-crop-insurance",
+                "token": "USDX",
+                "before": 3270,
+                "after": 2270,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 1000,
+                "block": 1,
+                "from": "farmer1",
+                "to": "parametric-crop-insurance",
+                "method": "settlePolicy",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "farmer1",
+                    "token": "USDX",
+                    "before": 350,
+                    "after": 1350,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "parametric-crop-insurance",
+                    "token": "USDX",
+                    "before": 3270,
+                    "after": 2270,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 6,
+            "now": 1000,
+            "block": 1,
+            "from": "noaa-oracle",
+            "to": "parametric-crop-insurance",
+            "method": "reportRainfall",
+            "args": [
+              1,
+              75
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 1000,
+                "block": 1,
+                "from": "noaa-oracle",
+                "to": "parametric-crop-insurance",
+                "method": "reportRainfall",
+                "args": [
+                  1,
+                  75
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 7,
+            "now": 1000,
+            "block": 1,
+            "from": "underwriter1",
+            "to": "parametric-crop-insurance",
+            "method": "settlePolicy",
+            "args": [
+              1
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 1000,
+                "block": 1,
+                "from": "underwriter1",
+                "to": "parametric-crop-insurance",
+                "method": "settlePolicy",
+                "args": [
+                  1
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 8,
+            "now": 1000,
+            "block": 1,
+            "from": "underwriter1",
+            "to": "parametric-crop-insurance",
+            "method": "withdrawCapital",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "parametric-crop-insurance",
+                "token": "USDX",
+                "before": 2270,
+                "after": 1270,
+                "delta": -1000
+              },
+              {
+                "address": "underwriter1",
+                "token": "USDX",
+                "before": 2000,
+                "after": 3000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 1000,
+                "block": 1,
+                "from": "underwriter1",
+                "to": "parametric-crop-insurance",
+                "method": "withdrawCapital",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "parametric-crop-insurance",
+                    "token": "USDX",
+                    "before": 2270,
+                    "after": 1270,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "underwriter1",
+                    "token": "USDX",
+                    "before": 2000,
+                    "after": 3000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 9,
+            "now": 1000,
+            "block": 1,
+            "from": "__proto__",
+            "to": "parametric-crop-insurance",
+            "method": "depositCapital",
+            "args": [
+              100
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "__proto__",
+                "token": "USDX",
+                "before": 100,
+                "after": 0,
+                "delta": -100
+              },
+              {
+                "address": "parametric-crop-insurance",
+                "token": "USDX",
+                "before": 1270,
+                "after": 1370,
+                "delta": 100
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 1000,
+                "block": 1,
+                "from": "__proto__",
+                "to": "parametric-crop-insurance",
+                "method": "depositCapital",
+                "args": [
+                  100
+                ],
+                "diff": [
+                  {
+                    "address": "__proto__",
+                    "token": "USDX",
+                    "before": 100,
+                    "after": 0,
+                    "delta": -100
+                  },
+                  {
+                    "address": "parametric-crop-insurance",
+                    "token": "USDX",
+                    "before": 1270,
+                    "after": 1370,
+                    "delta": 100
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "admin",
+            "action": "admin calls setOracle",
+            "caption": "admin calls setOracle. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "underwriter1",
+            "action": "underwriter1 calls depositCapital",
+            "caption": "underwriter1 calls depositCapital. The meter reads 3,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 3000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "farmer1",
+            "action": "farmer1 calls buyPolicy",
+            "caption": "farmer1 calls buyPolicy. The meter reads 3,150 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 3150,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "farmer2",
+            "action": "farmer2 calls buyPolicy",
+            "caption": "farmer2 calls buyPolicy. The meter reads 3,270 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 3270,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 4,
+            "actor": "noaa-oracle",
+            "action": "noaa-oracle calls reportRainfall",
+            "caption": "noaa-oracle calls reportRainfall. The meter reads 3,270 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 3270,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 5,
+            "actor": "farmer1",
+            "action": "farmer1 calls settlePolicy",
+            "caption": "farmer1 calls settlePolicy. The meter reads 2,270 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2270,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 6,
+            "actor": "noaa-oracle",
+            "action": "noaa-oracle calls reportRainfall",
+            "caption": "noaa-oracle calls reportRainfall. The meter reads 2,270 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2270,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 7,
+            "actor": "underwriter1",
+            "action": "underwriter1 calls settlePolicy",
+            "caption": "underwriter1 calls settlePolicy. The meter reads 2,270 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 2270,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 8,
+            "actor": "underwriter1",
+            "action": "underwriter1 calls withdrawCapital",
+            "caption": "underwriter1 calls withdrawCapital. The meter reads 1,270 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1270,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 9,
+            "actor": "__proto__",
+            "action": "__proto__ calls depositCapital",
+            "caption": "__proto__ calls depositCapital. The meter reads 1,370 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1370,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
+      "id": "break-quadratic-grant-pool-v1-forced-donation",
+      "kind": "exploit",
+      "status": "patched",
+      "title": "quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation",
+      "tldr": "quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation — break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-ma",
+      "whatWentWrong": "break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-matches-live-rounds invariant.",
+      "howPatched": "A patch exists in the repo: see the after run for the fixed behaviour.",
+      "severity": "high",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "steward",
+            "to": "quadratic-grant-pool",
+            "method": "openRound",
+            "args": [
+              "round-1",
+              "USDX",
+              1000,
+              86400,
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "quadratic-grant-pool",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "steward",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "steward",
+                "to": "quadratic-grant-pool",
+                "method": "openRound",
+                "args": [
+                  "round-1",
+                  "USDX",
+                  1000,
+                  86400,
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "quadratic-grant-pool",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "steward",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 0,
+                "block": 0,
+                "now": 0,
+                "address": "quadratic-grant-pool",
+                "name": "RoundOpened",
+                "data": {
+                  "round": "round-1",
+                  "steward": "steward",
+                  "token": "USDX",
+                  "pool": 1000,
+                  "closesAt": 86400,
+                  "capPerProject": 1000
+                }
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "attacker",
+            "to": "donor",
+            "method": "donate",
+            "args": [
+              "quadratic-grant-pool",
+              1
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "attacker",
+                "token": "USDX",
+                "before": 1,
+                "after": 0,
+                "delta": -1
+              },
+              {
+                "address": "quadratic-grant-pool",
+                "token": "USDX",
+                "before": 1000,
+                "after": 1001,
+                "delta": 1
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "attacker",
+                "to": "donor",
+                "method": "donate",
+                "args": [
+                  "quadratic-grant-pool",
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "attacker",
+                    "token": "USDX",
+                    "before": 1,
+                    "after": 0,
+                    "delta": -1
+                  },
+                  {
+                    "address": "quadratic-grant-pool",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 1001,
+                    "delta": 1
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "steward",
+            "action": "steward calls openRound",
+            "caption": "steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "attacker",
+            "action": "attacker calls donate",
+            "caption": "attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1001,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      },
+      "after": {
+        "label": "v2",
         "transactions": [
           {
             "index": 0,
@@ -18356,8 +19315,8 @@
   ],
   "summaryStats": {
     "contracts": 19,
-    "exploits": 14,
-    "patched": 10,
-    "open": 4
+    "exploits": 16,
+    "patched": 11,
+    "open": 5
   }
 }

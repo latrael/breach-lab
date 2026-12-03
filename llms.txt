@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 19 contracts and 14 exploits: 10 patched, 4 still open.
+The museum holds 19 contracts and 16 exploits: 11 patched, 5 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -440,6 +440,25 @@ Lesson: Read the trace: the numbers tell the story.
 - lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
+## quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation
+
+Incident: break-quadratic-grant-pool-v1-forced-donation (exploit, patched, severity high).
+quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation — break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-ma
+
+What went wrong: break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-matches-live-rounds invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.
+
+### After the patch
+
+- steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.
+
 ## salary-stream v1 broken by break-salary-stream-v1-force-feed
 
 Incident: break-salary-stream-v1-force-feed (exploit, patched, severity high).
@@ -534,19 +553,41 @@ Lesson: Read the trace: the numbers tell the story.
 - constructor executes withdrawal request #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 - constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 
-## quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation
+## bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token
 
-Incident: break-quadratic-grant-pool-v1-forced-donation (exploit, open, severity critical).
-quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation — break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-ma
+Incident: break-bonding-curve-v2-shared-curve-token (exploit, open, severity critical).
+bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token — break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invarian
 
-What went wrong: break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-matches-live-rounds invariant.
+What went wrong: break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invariant.
 How it was patched: No patch exists in the repo yet.
 Lesson: Read the trace: the numbers tell the story.
 
 ### How it happened
 
-- steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.
+- alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+- bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+
+## parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter
+
+Incident: break-parametric-crop-insurance-v1-proto-underwriter (exploit, open, severity critical).
+parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter — break-parametric-crop-insurance-v1-proto-underwriter runs a deterministic script against parametric-crop-insurance v1 and trie
+
+What went wrong: break-parametric-crop-insurance-v1-proto-underwriter runs a deterministic script against parametric-crop-insurance v1 and tries to break its capital-accounting-exact invariant.
+How it was patched: No patch exists in the repo yet.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- admin calls setOracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- underwriter1 calls depositCapital. The meter reads 3,000 USDX against 0 USDX; everything still adds up.
+- farmer1 calls buyPolicy. The meter reads 3,150 USDX against 0 USDX; everything still adds up.
+- farmer2 calls buyPolicy. The meter reads 3,270 USDX against 0 USDX; everything still adds up.
+- noaa-oracle calls reportRainfall. The meter reads 3,270 USDX against 0 USDX; everything still adds up.
+- farmer1 calls settlePolicy. The meter reads 2,270 USDX against 0 USDX; everything still adds up.
+- noaa-oracle calls reportRainfall. The meter reads 2,270 USDX against 0 USDX; everything still adds up.
+- underwriter1 calls settlePolicy. The meter reads 2,270 USDX against 0 USDX; everything still adds up.
+- underwriter1 calls withdrawCapital. The meter reads 1,270 USDX against 0 USDX; everything still adds up.
+- __proto__ calls depositCapital. The meter reads 1,370 USDX against 0 USDX; everything still adds up.
 
 ## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve
 
@@ -625,6 +666,8 @@ Lesson: Read the trace: the numbers tell the story.
 | break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
 | break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
 | break-lending-pool-v2-self-supply | after | 1000 | 1000 | USDX | holds |
+| break-quadratic-grant-pool-v1-forced-donation | before | 1001 | 0 | USDX | holds |
+| break-quadratic-grant-pool-v1-forced-donation | after | 1001 | 0 | USDX | holds |
 | break-salary-stream-v1-force-feed | before | 2000 | 0 | USDX | holds |
 | break-salary-stream-v1-force-feed | after | 2000 | 0 | USDX | holds |
 | break-share-vault-v1 | before | 9007199254742256 | 9007199254742254 | vSHARE | FAILS |
@@ -633,7 +676,8 @@ Lesson: Read the trace: the numbers tell the story.
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
-| break-quadratic-grant-pool-v1-forced-donation | before | 1001 | 0 | USDX | holds |
+| break-bonding-curve-v2-shared-curve-token | before | 60 | 0 | USDX | holds |
+| break-parametric-crop-insurance-v1-proto-underwriter | before | 1370 | 0 | USDX | holds |
 | break-sealed-bid-auction-v1-below-reserve | before | 0 | 0 | USDX | holds |
 | break-sealed-bid-auction-v1-unsolicited-payment | before | 10 | 0 | USDX | holds |
 | break-sealed-bid-auction-v2-force-feed | before | 500 | 0 | USDX | holds |

@@ -176,12 +176,13 @@ export const contracts = [
   {
     "id": "quadratic-grant-pool",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Quadratic Grant Pool",
-      "summary": "Round-based quadratic funding: a steward escrows a matching pool, donors fund listed projects, and finalisation splits the pool by the square of each project's summed square-root donations, capped per project, with every remainder returned to the steward.",
+      "summary": "Round-based quadratic funding: a steward escrows a matching pool, donors fund listed projects, and finalisation splits the pool by the square of each project's summed square-root donations, capped per project, with every remainder returned to the steward. v2 restates escrow as solvency so unsolicited donations cannot break it, adds a sweep for donated excess, and rejects self-calls on every entrypoint.",
       "category": "public-goods",
       "dependsOn": []
     }
@@ -217,9 +218,10 @@ export const contracts = [
     "id": "sealed-bid-auction",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Sealed-Bid Auction",
       "summary": "Commit/reveal sealed-bid auction: bidders lock a USDX deposit behind a hash commitment, reveal bid and salt in a later window, and settlement pays the highest bid meeting the reserve to the seller while refunding every other deposit in full.",
@@ -287,6 +289,12 @@ export const exploits = [
     "invariant": "reserve-integral"
   },
   {
+    "id": "break-bonding-curve-v2-shared-curve-token",
+    "contract": "bonding-curve",
+    "version": "v2",
+    "invariant": "supply-matches-holders"
+  },
+  {
     "id": "break-defi-suite-v1",
     "contract": "lending-pool",
     "version": "v1",
@@ -309,6 +317,12 @@ export const exploits = [
     "contract": "lending-pool",
     "version": "v2",
     "invariant": "cash-covers-supply"
+  },
+  {
+    "id": "break-parametric-crop-insurance-v1-proto-underwriter",
+    "contract": "parametric-crop-insurance",
+    "version": "v1",
+    "invariant": "capital-accounting-exact"
   },
   {
     "id": "break-quadratic-grant-pool-v1-forced-donation",
@@ -398,6 +412,12 @@ export const patches = [
     "version": "v3"
   },
   {
+    "id": "patch-quadratic-grant-pool-v2",
+    "exploit": "break-quadratic-grant-pool-v1-forced-donation",
+    "contract": "quadratic-grant-pool",
+    "version": "v2"
+  },
+  {
     "id": "patch-salary-stream-v2",
     "exploit": "break-salary-stream-v1-force-feed",
     "contract": "salary-stream",
@@ -408,6 +428,12 @@ export const patches = [
     "exploit": "break-sealed-bid-auction-v1-below-reserve",
     "contract": "sealed-bid-auction",
     "version": "v2"
+  },
+  {
+    "id": "patch-sealed-bid-auction-v3",
+    "exploit": "break-sealed-bid-auction-v2-force-feed",
+    "contract": "sealed-bid-auction",
+    "version": "v3"
   },
   {
     "id": "patch-share-vault-v2",
