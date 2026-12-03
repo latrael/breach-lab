@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 13 contracts and 10 exploits: 8 patched, 2 still open.
+The museum holds 14 contracts and 10 exploits: 8 patched, 2 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 

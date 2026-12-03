@@ -12898,7 +12898,7 @@
     }
   ],
   "summaryStats": {
-    "contracts": 13,
+    "contracts": 14,
     "exploits": 10,
     "patched": 8,
     "open": 2

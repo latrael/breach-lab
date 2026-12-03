@@ -121,6 +121,19 @@ export const contracts = [
     }
   },
   {
+    "id": "rental-deposit-escrow",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Rental Deposit Escrow",
+      "summary": "Tenants escrow a USDX security deposit for a lease term; landlords claim deductions in a fixed window, tenants accept or dispute, and an arbiter (or an even-split timeout) settles so every deposit is paid out exactly once.",
+      "category": "escrow",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "salary-stream",
     "versions": [
       "v1"
