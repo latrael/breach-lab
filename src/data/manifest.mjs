@@ -21,12 +21,26 @@ export const contracts = [
     }
   },
   {
+    "id": "beehive-honey-coop",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Beehive Honey Coop",
+      "summary": "Beekeepers store NECTAR in a shared hive for pro-rata shares; per-epoch honey yield (raised by beekeeper bloom readings) is minted into the hive and shared by every member through the share price, with a mass balance that always closes.",
+      "category": "cooperative",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "bonding-curve",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Bonding Curve",
       "summary": "Linear bonding curve that mints CURVE tokens against a USDX reserve at a price rising with supply, with exact reserve accounting, self-call rejection, safe-integer bounds and prototype-key-safe addressing.",
@@ -116,6 +130,19 @@ export const contracts = [
     }
   },
   {
+    "id": "harberger-registry",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Harberger Registry",
+      "summary": "Assets carry a self-assessed price with 5% yearly Harberger tax settled from a 10% bond; anyone may buy an asset at its assessed price, and anyone may foreclose an asset whose tax has outgrown its bond, so prices stay honest and tax stays paid.",
+      "category": "registry",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "lending-pool",
     "versions": [
       "v1",
@@ -148,9 +175,10 @@ export const contracts = [
   {
     "id": "parametric-crop-insurance",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Parametric Crop Insurance",
       "summary": "Fully collateralized drought-index insurance pool with underwriter shares, locked policy liabilities, oracle rainfall attestation, and deterministic settlement.",
@@ -325,6 +353,12 @@ export const exploits = [
     "invariant": "cash-covers-supply"
   },
   {
+    "id": "break-lending-pool-v3-oracle-pull",
+    "contract": "lending-pool",
+    "version": "v3",
+    "invariant": "collateral-backed"
+  },
+  {
     "id": "break-parametric-crop-insurance-v1-proto-underwriter",
     "contract": "parametric-crop-insurance",
     "version": "v1",
@@ -400,6 +434,12 @@ export const patches = [
     "version": "v2"
   },
   {
+    "id": "patch-bonding-curve-v3",
+    "exploit": "break-bonding-curve-v2-shared-curve-token",
+    "contract": "bonding-curve",
+    "version": "v3"
+  },
+  {
     "id": "patch-flash-loan-router-v2",
     "exploit": "break-flash-loan-router-v1",
     "contract": "flash-loan-router",
@@ -422,6 +462,12 @@ export const patches = [
     "exploit": "break-lending-pool-v2-self-supply",
     "contract": "lending-pool",
     "version": "v3"
+  },
+  {
+    "id": "patch-parametric-crop-insurance-v2",
+    "exploit": "break-parametric-crop-insurance-v1-proto-underwriter",
+    "contract": "parametric-crop-insurance",
+    "version": "v2"
   },
   {
     "id": "patch-quadratic-grant-pool-v2",

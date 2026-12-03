@@ -12493,12 +12493,12 @@
     {
       "id": "break-bonding-curve-v2-shared-curve-token",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token",
       "tldr": "bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token — break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invarian",
       "whatWentWrong": "break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invariant.",
-      "howPatched": "No patch exists in the repo yet.",
-      "severity": "critical",
+      "howPatched": "A patch exists in the repo: see the after run for the fixed behaviour.",
+      "severity": "high",
       "lesson": "Read the trace: the numbers tell the story.",
       "before": {
         "label": "v2",
@@ -12553,6 +12553,179 @@
                   {
                     "address": "alice",
                     "token": "CURVE",
+                    "before": 0,
+                    "after": 5,
+                    "delta": 5
+                  },
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 940,
+                    "delta": -60
+                  },
+                  {
+                    "address": "bonding-curve",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 60,
+                    "delta": 60
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "bonding-curve-b",
+            "method": "buy",
+            "args": [
+              3
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "CURVE",
+                "before": 0,
+                "after": 3,
+                "delta": 3
+              },
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 1000,
+                "after": 967,
+                "delta": -33
+              },
+              {
+                "address": "bonding-curve-b",
+                "token": "USDX",
+                "before": 0,
+                "after": 33,
+                "delta": 33
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "bonding-curve-b",
+                "method": "buy",
+                "args": [
+                  3
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "CURVE",
+                    "before": 0,
+                    "after": 3,
+                    "delta": 3
+                  },
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 967,
+                    "delta": -33
+                  },
+                  {
+                    "address": "bonding-curve-b",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 33,
+                    "delta": 33
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice calls buy",
+            "caption": "alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 60,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "bob",
+            "action": "bob calls buy",
+            "caption": "bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 60,
+            "accounted": 0,
+            "unit": "USDX"
+          }
+        ]
+      },
+      "after": {
+        "label": "v3",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "bonding-curve",
+            "method": "buy",
+            "args": [
+              5
+            ],
+            "ok": true,
+            "gasUsed": 20,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "CURVE:bonding-curve",
+                "before": 0,
+                "after": 5,
+                "delta": 5
+              },
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 1000,
+                "after": 940,
+                "delta": -60
+              },
+              {
+                "address": "bonding-curve",
+                "token": "USDX",
+                "before": 0,
+                "after": 60,
+                "delta": 60
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "bonding-curve",
+                "method": "buy",
+                "args": [
+                  5
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "CURVE:bonding-curve",
                     "before": 0,
                     "after": 5,
                     "delta": 5
@@ -15393,6 +15566,323 @@
             "invariantHeld": true,
             "actual": 1000,
             "accounted": 1000,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
+      "id": "break-lending-pool-v3-oracle-pull",
+      "kind": "exploit",
+      "status": "open",
+      "title": "lending-pool v3 broken by break-lending-pool-v3-oracle-pull",
+      "tldr": "lending-pool v3 broken by break-lending-pool-v3-oracle-pull — break-lending-pool-v3-oracle-pull runs a deterministic script against lending-pool v3 and tries to break its collateral-backed invariant.",
+      "whatWentWrong": "break-lending-pool-v3-oracle-pull runs a deterministic script against lending-pool v3 and tries to break its collateral-backed invariant.",
+      "howPatched": "No patch exists in the repo yet.",
+      "severity": "critical",
+      "lesson": "Read the trace: the numbers tell the story.",
+      "before": {
+        "label": "v3",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "admin",
+            "to": "lending-pool",
+            "method": "configure",
+            "args": [
+              "draining-oracle"
+            ],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "admin",
+                "to": "lending-pool",
+                "method": "configure",
+                "args": [
+                  "draining-oracle"
+                ],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "lender",
+            "to": "lending-pool",
+            "method": "supply",
+            "args": [
+              10000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "lender",
+                "token": "USDX",
+                "before": 10000,
+                "after": 0,
+                "delta": -10000
+              },
+              {
+                "address": "lending-pool",
+                "token": "USDX",
+                "before": 0,
+                "after": 10000,
+                "delta": 10000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lender",
+                "to": "lending-pool",
+                "method": "supply",
+                "args": [
+                  10000
+                ],
+                "diff": [
+                  {
+                    "address": "lender",
+                    "token": "USDX",
+                    "before": 10000,
+                    "after": 0,
+                    "delta": -10000
+                  },
+                  {
+                    "address": "lending-pool",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 10000,
+                    "delta": 10000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "borrower",
+            "to": "lending-pool",
+            "method": "depositCollateral",
+            "args": [
+              4000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "borrower",
+                "token": "GOLDX",
+                "before": 4000,
+                "after": 0,
+                "delta": -4000
+              },
+              {
+                "address": "lending-pool",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 4000,
+                "delta": 4000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "borrower",
+                "to": "lending-pool",
+                "method": "depositCollateral",
+                "args": [
+                  4000
+                ],
+                "diff": [
+                  {
+                    "address": "borrower",
+                    "token": "GOLDX",
+                    "before": 4000,
+                    "after": 0,
+                    "delta": -4000
+                  },
+                  {
+                    "address": "lending-pool",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 4000,
+                    "delta": 4000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "borrower",
+            "to": "lending-pool",
+            "method": "borrow",
+            "args": [
+              500
+            ],
+            "ok": true,
+            "gasUsed": 30,
+            "diff": [
+              {
+                "address": "borrower",
+                "token": "USDX",
+                "before": 0,
+                "after": 500,
+                "delta": 500
+              },
+              {
+                "address": "draining-oracle",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 4000,
+                "delta": 4000
+              },
+              {
+                "address": "lending-pool",
+                "token": "GOLDX",
+                "before": 4000,
+                "after": 0,
+                "delta": -4000
+              },
+              {
+                "address": "lending-pool",
+                "token": "USDX",
+                "before": 10000,
+                "after": 9500,
+                "delta": -500
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "borrower",
+                "to": "lending-pool",
+                "method": "borrow",
+                "args": [
+                  500
+                ],
+                "diff": [
+                  {
+                    "address": "borrower",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 500,
+                    "delta": 500
+                  },
+                  {
+                    "address": "draining-oracle",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 4000,
+                    "delta": 4000
+                  },
+                  {
+                    "address": "lending-pool",
+                    "token": "GOLDX",
+                    "before": 4000,
+                    "after": 0,
+                    "delta": -4000
+                  },
+                  {
+                    "address": "lending-pool",
+                    "token": "USDX",
+                    "before": 10000,
+                    "after": 9500,
+                    "delta": -500
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "lending-pool",
+                "to": "draining-oracle",
+                "method": "price",
+                "args": [],
+                "diff": [
+                  {
+                    "address": "draining-oracle",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 4000,
+                    "delta": 4000
+                  },
+                  {
+                    "address": "lending-pool",
+                    "token": "GOLDX",
+                    "before": 4000,
+                    "after": 0,
+                    "delta": -4000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "admin",
+            "action": "admin configures draining-oracle",
+            "caption": "admin configures draining-oracle. The meter reads 0 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 0,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "lender",
+            "action": "lender supplies 10000 USDX",
+            "caption": "lender supplies 10000 USDX. The meter reads 10,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 10000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "borrower",
+            "action": "borrower locks 4000 GOLDX as collateral",
+            "caption": "borrower locks 4000 GOLDX as collateral. The meter reads 10,000 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 10000,
+            "accounted": 0,
+            "unit": "USDX"
+          },
+          {
+            "index": 3,
+            "actor": "borrower",
+            "action": "borrower borrows 500 USDX",
+            "caption": "borrower borrows 500 USDX. The meter reads 9,500 USDX against 0 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 9500,
+            "accounted": 0,
             "unit": "USDX"
           }
         ]
@@ -20995,9 +21485,9 @@
     }
   ],
   "summaryStats": {
-    "contracts": 19,
-    "exploits": 18,
-    "patched": 11,
+    "contracts": 21,
+    "exploits": 19,
+    "patched": 12,
     "open": 7
   }
 }

@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 19 contracts and 18 exploits: 11 patched, 7 still open.
+The museum holds 21 contracts and 19 exploits: 12 patched, 7 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -336,6 +336,25 @@ Lesson: Read the trace: the numbers tell the story.
 - bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
 - bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
 
+## bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token
+
+Incident: break-bonding-curve-v2-shared-curve-token (exploit, patched, severity high).
+bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token — break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invarian
+
+What went wrong: break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invariant.
+How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
+Lesson: Read the trace: the numbers tell the story.
+
+### How it happened
+
+- alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+- bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+
+### After the patch
+
+- alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+- bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+
 ## The oracle that lied, and the debt that froze
 
 Incident: break-defi-suite-v1 (exploit, patched, severity critical).
@@ -569,19 +588,21 @@ Lesson: Read the trace: the numbers tell the story.
 - alice calls removeLiquidity. The meter reads 5,500 USDX against 0 USDX; everything still adds up.
 - amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 0 USDX; everything still adds up.
 
-## bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token
+## lending-pool v3 broken by break-lending-pool-v3-oracle-pull
 
-Incident: break-bonding-curve-v2-shared-curve-token (exploit, open, severity critical).
-bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token — break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invarian
+Incident: break-lending-pool-v3-oracle-pull (exploit, open, severity critical).
+lending-pool v3 broken by break-lending-pool-v3-oracle-pull — break-lending-pool-v3-oracle-pull runs a deterministic script against lending-pool v3 and tries to break its collateral-backed invariant.
 
-What went wrong: break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invariant.
+What went wrong: break-lending-pool-v3-oracle-pull runs a deterministic script against lending-pool v3 and tries to break its collateral-backed invariant.
 How it was patched: No patch exists in the repo yet.
 Lesson: Read the trace: the numbers tell the story.
 
 ### How it happened
 
-- alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
-- bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+- admin configures draining-oracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- lender supplies 10000 USDX. The meter reads 10,000 USDX against 0 USDX; everything still adds up.
+- borrower locks 4000 GOLDX as collateral. The meter reads 10,000 USDX against 0 USDX; everything still adds up.
+- borrower borrows 500 USDX. The meter reads 9,500 USDX against 0 USDX; everything still adds up.
 
 ## parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter
 
@@ -701,6 +722,8 @@ Lesson: Read the trace: the numbers tell the story.
 | break-amm-swap-v2 | after | 1000 | 0 | USDX | holds |
 | break-bonding-curve-v1-reserve-overflow | before | 200000000000000 | 0 | USDX | holds |
 | break-bonding-curve-v1-reserve-overflow | after | 200000000000000 | 0 | USDX | holds |
+| break-bonding-curve-v2-shared-curve-token | before | 60 | 0 | USDX | holds |
+| break-bonding-curve-v2-shared-curve-token | after | 60 | 0 | USDX | holds |
 | break-defi-suite-v1 | before | 9007199254741088 | 9007199254741092 | USDX | FAILS |
 | break-defi-suite-v1 | after | 4503599627370496 | 4503599627370496 | USDX | holds |
 | break-flash-loan-router-v1 | before | 1000 | 2000 | USDX | FAILS |
@@ -720,7 +743,7 @@ Lesson: Read the trace: the numbers tell the story.
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
 | break-amm-swap-v3-cross-pool-drain | before | 4500 | 0 | USDX | holds |
-| break-bonding-curve-v2-shared-curve-token | before | 60 | 0 | USDX | holds |
+| break-lending-pool-v3-oracle-pull | before | 9500 | 0 | USDX | holds |
 | break-parametric-crop-insurance-v1-proto-underwriter | before | 1370 | 0 | USDX | holds |
 | break-rental-deposit-escrow-v1-impersonation-drain | before | 0 | 0 | USDX | holds |
 | break-sealed-bid-auction-v1-below-reserve | before | 0 | 0 | USDX | holds |
