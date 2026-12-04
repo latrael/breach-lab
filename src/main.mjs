@@ -8,12 +8,16 @@
 //   #timeline    Evolution timeline   (build, break, patch)
 //   #sandbox     Try It Yourself      (one-click exploit replays and a custom runner)
 //   window.breachLab                  agent API (src/page/agent-api.mjs) that drives the same views
+//   Museum v2: workspace tabs (Overview | Exploits | Protocols | Live Chain | For Agents),
+//   exploit carousel + walkthrough and protocol directory live in src/page/museum-ui.mjs.
+//
+// Boot order: the light modules load first, so window.breachLab (with the
+// incident index) and the live-chain explorer are up at once; the museum
+// views, which replay every trace, are imported and mounted right after.
 // Plain ES module, zero external dependencies, no network access.
 
-import { mountMuseum } from './page/museum-ui.mjs';
 import { mountLiveChain } from './page/live-chain.mjs';
-import { narratives } from './data/narratives.mjs';
-import { incidents } from './data/incidents.mjs';
+import * as museumUi from './page/museum-ui.mjs';
 import { renderSandbox } from './page/sandbox.mjs';
 import { createAgentApi, createMuseumHooks } from './page/agent-api.mjs';
 import { runExploit, runPatch } from './harness/harness.mjs';
@@ -45,7 +49,55 @@ export function getMounts(doc = globalThis.document) {
   return Object.freeze(mounts);
 }
 
-export { mountMuseum };
+let museumModule = null;
+/** The museum views, once every trace has been replayed. */
+async function loadMuseum() {
+  if (!museumModule) {
+    await museumUi.loadExhibits();
+    museumModule = museumUi;
+  }
+  return museumModule;
+}
+
+/**
+ * Draw the whole museum into the document's mounts.
+ * @param {Document} [doc]
+ * @returns {Promise<void>}
+ */
+export async function mountMuseum(doc = globalThis.document) {
+  const ui = await loadMuseum();
+  ui.mountMuseum(doc);
+}
+
+/**
+ * The agent API before the museum views finish replaying: the incident index
+ * is answered at once, actions that drive the page wait for the views.
+ */
+function provisionalItems() {
+  const items = [{
+    id: 'share-vault-v1-baseline', kind: 'baseline', status: 'baseline',
+    title: 'Share Vault v1 baseline', tldr: 'The normal deposit and redeem flow, every invariant holding.',
+    contract: 'share-vault', version: 'v1', invariant: null, patch: null, before: { steps: [] }, after: null,
+  }];
+  for (const [id, contract, version, invariant, patch] of museumUi.EXHIBIT_INDEX) {
+    items.push({
+      id, kind: 'exploit', status: patch ? 'patched' : 'open',
+      title: `${contract} ${version}: ${invariant} broken`,
+      tldr: `${id} breaks the ${invariant} invariant of ${contract} ${version}.`,
+      contract, version, invariant, patch, before: { steps: [] }, after: null,
+    });
+  }
+  return items;
+}
+
+function installApi(win, api) {
+  if (!win) return;
+  try {
+    Object.defineProperty(win, 'breachLab', { value: api, configurable: true, enumerable: true, writable: false });
+  } catch {
+    win.breachLab = api;
+  }
+}
 
 /** Shape a harness run like a runCustom result (plain JSON). */
 function harnessResult(target, address, run) {
@@ -99,7 +151,8 @@ export async function replayExploit(item) {
  */
 export function mountAgentTools(doc = globalThis.document) {
   if (!doc) throw new TypeError('mountAgentTools needs a document');
-  const hooks = createMuseumHooks(doc, { narratives, incidents });
+  if (!museumModule) throw new Error('mountAgentTools: call mountMuseum first');
+  const hooks = createMuseumHooks(doc, { narratives: museumModule.exhibits, incidents: museumModule.exhibitMeta });
   const body = doc.querySelector('[data-body="sandbox"]');
   let sandbox = null;
   const api = createAgentApi({
@@ -108,14 +161,7 @@ export function mountAgentTools(doc = globalThis.document) {
       if (sandbox) sandbox.show([{ heading: `${result.contract} ${result.version} (agent run)`, result }]);
     },
   });
-  const win = doc.defaultView;
-  if (win) {
-    try {
-      Object.defineProperty(win, 'breachLab', { value: api, configurable: true, enumerable: true, writable: false });
-    } catch {
-      win.breachLab = api;
-    }
-  }
+  installApi(doc.defaultView, api);
   if (body) {
     try {
       const items = hooks.items();
@@ -139,11 +185,27 @@ export function mountAgentTools(doc = globalThis.document) {
 export { mountLiveChain };
 
 if (globalThis.document) {
-  mountMuseum(globalThis.document);
-  mountAgentTools(globalThis.document);
+  const doc = globalThis.document;
+  const pending = () => { throw new Error('Breach Lab is still replaying the exhibits; try again in a moment'); };
+  installApi(doc.defaultView, Object.freeze({
+    ...createAgentApi({ items: provisionalItems, selected: () => null, select: pending, story: () => null, compare: () => null }),
+    selectIncident: pending,
+    loading: true,
+  }));
   try {
-    mountLiveChain(globalThis.document);
+    museumUi.mountShell(doc);
+  } catch (err) {
+    console.error('Breach Lab: the page shell failed to draw', err);
+  }
+  try {
+    mountLiveChain(doc);
   } catch {
     // Keep offline museum views intact if live explorer mount fails.
+  }
+  try {
+    await mountMuseum(doc);
+    mountAgentTools(doc);
+  } catch (err) {
+    console.error('Breach Lab: the museum failed to load', err);
   }
 }

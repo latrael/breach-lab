@@ -16,6 +16,15 @@
 import { contracts as manifestContracts } from '../data/manifest.mjs';
 
 export const DEFAULT_RPC_URL = 'https://breach-lab-chain.fly.dev';
+
+/** One-click transactions for the Live Chain tab (contract, method, args). */
+export const LIVE_PRESETS = Object.freeze([
+  { id: 'share-vault-deposit', label: 'share-vault · deposit 100', from: 'alice', to: 'share-vault', method: 'deposit', args: [100] },
+  { id: 'share-vault-redeem', label: 'share-vault · redeem 50', from: 'alice', to: 'share-vault', method: 'redeem', args: [50] },
+  { id: 'amm-swap-swap', label: 'amm-swap · swap 50 USDX', from: 'alice', to: 'amm-swap', method: 'swap', args: ['USDX', 50, 0] },
+  { id: 'limit-orderbook-bid', label: 'limit-orderbook · bid 10 @ 50', from: 'alice', to: 'limit-orderbook', method: 'placeBid', args: [10, 50, null, 'GTC'] },
+  { id: 'harberger-register', label: 'harberger-registry · register 500', from: 'alice', to: 'harberger-registry', method: 'register', args: [500] },
+].map((p) => Object.freeze({ ...p, args: Object.freeze([...p.args]) })));
 const MAX_FEED_ITEMS = 40;
 const REQUEST_TIMEOUT_MS = 4500;
 
@@ -267,7 +276,32 @@ export function mountLiveChain(doc = globalThis.document) {
     'data-feedback': 'tx',
   });
   txForm.append(txRow1, txRow2, txArgsField, txBtn);
-  txCard.append(txForm, txOut);
+  // One-click presets: fill the form with a known-good call and send it.
+  const presets = make(doc, 'div', 'live-presets');
+  presets.append(make(doc, 'p', 'live-label', 'One-click presets'));
+  const presetRow = make(doc, 'div', 'live-presets__row');
+  for (const preset of LIVE_PRESETS) {
+    const btn = make(doc, 'button', 'live-preset', preset.label, {
+      type: 'button',
+      'data-preset': preset.id,
+      title: `${preset.from} → ${preset.to}.${preset.method}(${preset.args.map((a) => JSON.stringify(a)).join(', ')})`,
+    });
+    btn.addEventListener('click', () => {
+      txFromInput.value = preset.from;
+      if (![...txToSelect.options].some((o) => o.value === preset.to)) {
+        txToSelect.append(make(doc, 'option', null, preset.to, { value: preset.to }));
+      }
+      txToSelect.value = preset.to;
+      txMethodInput.value = preset.method;
+      txArgsInput.value = JSON.stringify(preset.args);
+      txAdvInput.value = '';
+      if (typeof txForm.requestSubmit === 'function') txForm.requestSubmit(txBtn);
+      else txForm.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+    presetRow.append(btn);
+  }
+  presets.append(presetRow);
+  txCard.append(presets, txForm, txOut);
 
   actionsGrid.append(faucetCard, txCard);
 

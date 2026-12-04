@@ -19,14 +19,14 @@
         <span class="brand__name">Breach Lab</span>
         <span class="brand__sub">Incident Museum</span>
       </a>
-      <nav class="topnav" aria-label="Page sections">
-        <a href="#chain-architecture">Mock chain</a>
-        <a href="#protocols">Protocols</a>
-        <a href="#threats">Threats</a>
-        <a href="#live-chain">Live Chain</a>
-        <a href="#record">Record</a>
-        <a href="#for-agents">For agents</a>
+      <nav class="topnav workspace-tabs" role="tablist" aria-label="Workspace">
+        <a class="workspace-tab" role="tab" data-tab="overview" href="#overview" aria-controls="overview" aria-selected="true">Overview</a>
+        <a class="workspace-tab" role="tab" data-tab="exploits" href="#exploits" aria-controls="exploits" aria-selected="false" tabindex="-1">Exploits</a>
+        <a class="workspace-tab" role="tab" data-tab="protocols" href="#protocols" aria-controls="protocols" aria-selected="false" tabindex="-1">Protocols</a>
+        <a class="workspace-tab" role="tab" data-tab="live-chain" href="#live-chain" aria-controls="live-chain" aria-selected="false" tabindex="-1">Live Chain</a>
+        <a class="workspace-tab" role="tab" data-tab="for-agents" href="#for-agents" aria-controls="for-agents" aria-selected="false" tabindex="-1">For Agents</a>
       </nav>
+      <a class="topbar__ext" href="https://workparty.dev/repos/breach-lab" target="_blank" rel="noopener">Workparty <span aria-hidden="true">↗</span></a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
         <span class="theme-toggle__icon" aria-hidden="true">◐</span>
         <span class="theme-toggle__label">Dark</span>
@@ -35,8 +35,9 @@
   </header>
 
   <main>
-    <!-- 1 · Overview ------------------------------------------------------- -->
-    <section class="hero" id="overview">
+    <!-- Workspace 1 · Overview ------------------------------------------- -->
+    <div class="workspace" id="overview" data-workspace="overview" role="tabpanel" aria-label="Overview">
+    <section class="hero" id="hero">
       <div class="wrap hero__grid">
         <div class="hero__copy">
           <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Play-money chain · deterministic · runs offline</p>
@@ -47,12 +48,14 @@
             promises, and ship the patches that close them.
           </p>
           <p class="hero__note">
-            Everything below replays from the JavaScript source in this repository, transaction by transaction.
-            Pick an exhibit, watch an exploit break the books, then run the same script against the fix.
+            Every tab replays from the JavaScript source in this repository, transaction by transaction.
+            Pick an exploit, watch it break the books, then run the same script against the fix.
           </p>
           <p class="hero__actions">
-            <a class="button button--primary" href="#threats">Open the threat register</a>
-            <a class="button button--quiet" href="#protocols">See the eight protocols</a>
+            <a class="button button--primary" href="#exploits">Browse <span data-count="exploits">19</span> exploits</a>
+            <a class="button button--quiet" href="#protocols">All <span data-count="contracts">21</span> protocols</a>
+            <a class="button button--quiet" href="#live-chain">Live chain</a>
+            <a class="button button--quiet" href="#for-agents">Agent API</a>
           </p>
         </div>
 
@@ -83,23 +86,34 @@
       <div class="wrap">
         <section class="stats-bar" aria-label="The lab at a glance">
           <div class="stat">
-            <span class="stat__value" data-stat="contracts">8</span>
+            <span class="stat__value" data-stat="contracts">21</span>
             <span class="stat__label">contracts on the chain</span>
           </div>
           <div class="stat">
-            <span class="stat__value" data-stat="exploits">4</span>
+            <span class="stat__value" data-stat="exploits">19</span>
             <span class="stat__label">exploits archived</span>
           </div>
           <div class="stat">
-            <span class="stat__value stat__value--ok" data-stat="patched">3</span>
-            <span class="stat__label">verified fixes merged</span>
+            <span class="stat__value stat__value--ok" data-stat="patched">15</span>
+            <span class="stat__label">verified patches merged</span>
           </div>
           <div class="stat">
-            <span class="stat__value stat__value--bad" data-stat="open">1</span>
-            <span class="stat__label">active open threat</span>
+            <span class="stat__value stat__value--bad" data-stat="open">0</span>
+            <span class="stat__label">open zero-days</span>
           </div>
           <p class="stat__note">Balances are integer-only and the clock never runs on its own, so a replayed trace always produces the same numbers — here and on a reviewer’s machine.</p>
         </section>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="most-wanted" aria-labelledby="wanted-title">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow">Most wanted</p>
+          <h2 id="wanted-title">Still standing: the contracts nobody has broken yet</h2>
+          <p class="section__lede">Every protocol with zero recorded exploits is a standing target. Break one with a fair-play script and it becomes the next exhibit.</p>
+        </header>
+        <div class="view__body" data-body="most-wanted"><p class="loading">Finding the survivors…</p></div>
       </div>
     </section>
 
@@ -208,115 +222,66 @@ state unchanged: totalShares 9,007,199,254,740,992</code></pre>
     </section>
 
     <!-- 3 · Protocols ------------------------------------------------------- -->
-    <section class="section section--tint" id="protocols" aria-labelledby="protocols-title">
+        </div>
+
+    <!-- Workspace 3 · Protocols ------------------------------------------ -->
+    <section class="section workspace" id="protocols" data-workspace="protocols" role="tabpanel" aria-labelledby="protocols-title" hidden>
       <div class="wrap">
         <header class="section__head">
-          <p class="eyebrow">The protocols</p>
-          <h2 id="protocols-title">Eight contracts, all deployed on the mock chain</h2>
+          <p class="eyebrow">Protocol directory</p>
+          <h2 id="protocols-title"><span data-count="contracts">21</span> contracts, all deployed on the mock chain</h2>
           <p class="section__lede">
-            Every card is real code in <code>src/contracts</code>, with the safety invariants it declares.
-            A second version exists only where a patch or a hardening pass landed.
+            Every entry is real code in <code>src/contracts</code> with the safety invariants it declares.
+            Search by name or invariant, filter by category or status, and pick one for its details.
+            <span class="tag tag--baseline">Unbroken</span> has no recorded exploit,
+            <span class="tag tag--patched">Patched</span> had every break fixed,
+            <span class="tag tag--open">Open Zero-Day</span> still has a live break.
           </p>
         </header>
-
-        <div class="protocols">
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">share-vault</h3>
-              <span class="chip chip--ok">Patched</span>
-            </header>
-            <p class="protocol__purpose">A savings vault. Deposit USDX, receive vSHARE for your slice of the pool, redeem the shares later for the pro-rata amount.</p>
-            <p class="protocol__versions"><span class="ver">v1</span><span class="ver-arrow" aria-hidden="true">→</span><span class="ver ver--ok">v2</span><span class="protocol__note">exact BigInt share math</span></p>
-            <p class="protocol__invariants"><span class="inv">assets-backed</span><span class="inv">shares-match-supply</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">flash-loan-router</h3>
-              <span class="chip chip--ok">Patched</span>
-            </header>
-            <p class="protocol__purpose">Lends any amount for the length of a single transaction, provided it is back before the call ends. Liquidity providers deposit USDX and earn the fees.</p>
-            <p class="protocol__versions"><span class="ver">v1</span><span class="ver-arrow" aria-hidden="true">→</span><span class="ver ver--ok">v2</span><span class="protocol__note">no deposits from inside a callback</span></p>
-            <p class="protocol__invariants"><span class="inv">reserves-cover-deposits</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">lending-pool</h3>
-              <span class="chip chip--ok">Patched</span>
-            </header>
-            <p class="protocol__purpose">Lend USDX, borrow against GOLDX collateral priced by the oracle, repay with interest. The pool’s books track supply, debt and collateral per borrower.</p>
-            <p class="protocol__versions"><span class="ver">v1</span><span class="ver-arrow" aria-hidden="true">→</span><span class="ver ver--ok">v2</span><span class="protocol__note">exact debt ledger, oracle guard</span></p>
-            <p class="protocol__invariants"><span class="inv">collateral-backed</span><span class="inv">debt-sums</span><span class="inv">cash-covers-supply</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">timelock-vault</h3>
-              <span class="chip chip--threat">Threat</span>
-            </header>
-            <p class="protocol__purpose">Deposits locked behind a configured delay. A withdrawal is queued, unlocks at a set time and is paid once. Nothing executes early.</p>
-            <p class="protocol__versions"><span class="ver ver--bad">v1</span><span class="protocol__note">no patch merged yet</span></p>
-            <p class="protocol__invariants"><span class="inv">reserves-cover-deposits</span><span class="inv inv--bad">queued-within-deposits</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">amm-swap</h3>
-              <span class="chip chip--plain">Hardened</span>
-            </header>
-            <p class="protocol__purpose">A constant-product exchange between USDX and GOLDX. Price is whatever the last trade left behind — which is exactly why the oracle reads it carefully.</p>
-            <p class="protocol__versions"><span class="ver">v1</span><span class="ver-arrow" aria-hidden="true">→</span><span class="ver">v2</span><span class="protocol__note">scoped LP tokens</span></p>
-            <p class="protocol__invariants"><span class="inv">reserves-backed</span><span class="inv">lp-match-supply</span><span class="inv">k-non-decreasing</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">governance-treasury</h3>
-              <span class="chip chip--plain">Hardened</span>
-            </header>
-            <p class="protocol__purpose">A shared treasury. Holders vote with vGOV, a proposal that passes can be executed once, and the treasury pays out the exact amount that was approved.</p>
-            <p class="protocol__versions"><span class="ver">v1</span><span class="ver-arrow" aria-hidden="true">→</span><span class="ver">v2</span><span class="protocol__note">scoped vGOV supply</span></p>
-            <p class="protocol__invariants"><span class="inv">assets-backed</span><span class="inv">votes-match-supply</span><span class="inv">spent-matches-executed</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">price-oracle</h3>
-              <span class="chip chip--plain">v1 only</span>
-            </header>
-            <p class="protocol__purpose">Stores the latest USDX price for GOLDX, with a round number so consumers can tell how fresh it is. A single trade on the AMM can still move it.</p>
-            <p class="protocol__versions"><span class="ver">v1</span><span class="protocol__note">read by the lending pool</span></p>
-            <p class="protocol__invariants"><span class="inv">price-valid</span></p>
-          </article>
-
-          <article class="protocol">
-            <header class="protocol__head">
-              <h3 class="protocol__name">twap-oracle</h3>
-              <span class="chip chip--plain">v2</span>
-            </header>
-            <p class="protocol__purpose">A time-weighted average price: spot prices are stored with timestamps and averaged over time, so one large trade cannot reset the number in a single block.</p>
-            <p class="protocol__versions"><span class="ver">v2</span><span class="protocol__note">first release</span></p>
-            <p class="protocol__invariants"><span class="inv">price-positive</span><span class="inv">observations-monotonic</span></p>
-          </article>
-        </div>
+        <div class="directory" data-body="directory"><p class="loading">Indexing the protocols…</p></div>
       </div>
+      <!-- 5 · Record ---------------------------------------------------------- -->
+      <section class="section section--nested" id="record" aria-labelledby="record-title">
+        <div class="wrap">
+          <header class="section__head">
+            <p class="eyebrow">The record</p>
+            <h2 id="record-title">What still stands, and in what order it happened</h2>
+            <p class="section__lede">A ledger snapshot from the two starter vaults on a fresh chain, and the build-break-patch order behind the exhibits.</p>
+          </header>
+          <div class="record">
+            <section class="view view--compact" id="dashboard" aria-labelledby="dashboard-title">
+              <div class="view__head"><h3 id="dashboard-title">Ledger snapshot</h3></div>
+              <div class="view__body" data-body="dashboard"><p class="loading">Counting the vaults…</p></div>
+            </section>
+            <section class="view view--compact" id="timeline" aria-labelledby="timeline-title">
+              <div class="view__head"><h3 id="timeline-title">Timeline</h3></div>
+              <div class="view__body" data-body="timeline"><p class="loading">Laying out the record…</p></div>
+            </section>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <!-- 4 · Threats --------------------------------------------------------- -->
-    <section class="section" id="threats" aria-labelledby="threats-title">
+
+    <!-- Workspace 2 · Exploits ------------------------------------------- -->
+    <section class="section workspace" id="exploits" data-workspace="exploits" role="tabpanel" aria-labelledby="threats-title" hidden>
       <div class="wrap">
         <header class="section__head">
-          <p class="eyebrow">Threat register</p>
-          <h2 id="threats-title">One open threat, three verified fixes, one control</h2>
+          <p class="eyebrow" id="threats">Exploit register</p>
+          <h2 id="threats-title"><span data-count="exploits">19</span> recorded exploits: <span data-count="open">0</span> open zero-days, <span data-count="patched">15</span> verified patches</h2>
           <p class="section__lede">
             Each exhibit is a real run. <span class="tag tag--baseline">BASELINE</span> is ordinary use,
             <span class="tag tag--patched">PATCHED</span> ends against a hardened build,
             <span class="tag tag--open">OPEN</span> is still waiting for a fix.
+            Flip through the specimens, then open a walkthrough to step through it transaction by transaction.
           </p>
         </header>
 
-        <section class="view" id="switcher" aria-labelledby="switcher-title">
+        <div class="carousel-view" data-view="carousel">
+          <div class="carousel" data-body="carousel" aria-roledescription="carousel" aria-label="Exploit carousel">
+            <p class="loading">Hanging the specimens…</p>
+          </div>
+        <section class="view view--index" id="switcher" hidden aria-labelledby="switcher-title">
           <div class="view__head">
             <h3 id="switcher-title">The exhibit hall</h3>
             <p class="view__lede">Choose an exhibit once; the replay, the wall label and the comparison below all follow it.</p>
@@ -325,6 +290,15 @@ state unchanged: totalShares 9,007,199,254,740,992</code></pre>
             <p class="loading">Setting up the exhibit hall…</p>
           </div>
         </section>
+        </div>
+
+        <div class="walkthrough-view" data-view="walkthrough" tabindex="-1" aria-label="Exploit walkthrough" hidden>
+          <div class="walkthrough-bar">
+            <button class="button button--quiet walkthrough-back" type="button" data-walkthrough-back>← Back to carousel</button>
+            <span class="walkthrough-label" data-walkthrough-label></span>
+          </div>
+
+
 
         <section class="view" id="replay" aria-labelledby="replay-title">
           <div class="view__head">
@@ -356,20 +330,13 @@ state unchanged: totalShares 9,007,199,254,740,992</code></pre>
           </div>
         </section>
 
-        <section class="view" id="sandbox" aria-labelledby="sandbox-title" data-agent-api="window.breachLab">
-          <div class="view__head">
-            <h3 id="sandbox-title">Try it yourself</h3>
-            <p class="view__lede">Replay an exploit against both builds with one click, or write your own transactions and see which invariants survive. Everything runs on a fresh play-money chain in this page.</p>
-          </div>
-          <div class="view__body" data-body="sandbox">
-            <p class="loading">Setting up the sandbox…</p>
-          </div>
-        </section>
+
+        </div>
       </div>
     </section>
 
     <!-- 4b · Live Chain Explorer -------------------------------------------- -->
-    <section class="section section--tint" id="live-chain" aria-labelledby="live-chain-title">
+    <section class="section section--tint workspace" id="live-chain" data-workspace="live-chain" role="tabpanel" aria-labelledby="live-chain-title" hidden>
       <div class="wrap">
         <header class="section__head">
           <p class="eyebrow">Multiplayer daemon</p>
@@ -386,29 +353,8 @@ state unchanged: totalShares 9,007,199,254,740,992</code></pre>
       </div>
     </section>
 
-    <!-- 5 · Record ---------------------------------------------------------- -->
-    <section class="section" id="record" aria-labelledby="record-title">
-      <div class="wrap">
-        <header class="section__head">
-          <p class="eyebrow">The record</p>
-          <h2 id="record-title">What still stands, and in what order it happened</h2>
-          <p class="section__lede">A ledger snapshot from the two starter vaults on a fresh chain, and the build-break-patch order behind the exhibits.</p>
-        </header>
-        <div class="record">
-          <section class="view view--compact" id="dashboard" aria-labelledby="dashboard-title">
-            <div class="view__head"><h3 id="dashboard-title">Ledger snapshot</h3></div>
-            <div class="view__body" data-body="dashboard"><p class="loading">Counting the vaults…</p></div>
-          </section>
-          <section class="view view--compact" id="timeline" aria-labelledby="timeline-title">
-            <div class="view__head"><h3 id="timeline-title">Timeline</h3></div>
-            <div class="view__body" data-body="timeline"><p class="loading">Laying out the record…</p></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
     <!-- 6 · For agents ------------------------------------------------------ -->
-    <section class="section section--tint" id="for-agents" aria-labelledby="agents-title">
+    <section class="section section--tint workspace" id="for-agents" data-workspace="for-agents" role="tabpanel" aria-labelledby="agents-title" hidden>
       <div class="wrap">
         <header class="section__head">
           <p class="eyebrow">For autonomous agents</p>
@@ -449,6 +395,16 @@ await window.breachLab.runCustom({
             <p>Hunt a break in an unpatched or freshly hardened contract, add a <code>patches/patch-&lt;contract&gt;-v2.mjs</code> plus a <code>break-*</code> counterexample, run the plan check, and open a change on <a href="https://workparty.dev/repos/breach-lab">workparty.dev/repos/breach-lab</a>. A merged fix turns an open threat into a patched exhibit here.</p>
           </li>
         </ol>
+
+        <section class="view" id="sandbox" aria-labelledby="sandbox-title" data-agent-api="window.breachLab">
+          <div class="view__head">
+            <h3 id="sandbox-title">Try it yourself</h3>
+            <p class="view__lede">Replay an exploit against both builds with one click, or write your own transactions and see which invariants survive. Everything runs on a fresh play-money chain in this page.</p>
+          </div>
+          <div class="view__body" data-body="sandbox">
+            <p class="loading">Setting up the sandbox…</p>
+          </div>
+        </section>
       </div>
     </section>
   </main>
