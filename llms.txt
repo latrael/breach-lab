@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 21 contracts and 19 exploits: 12 patched, 7 still open.
+The museum holds 23 contracts and 20 exploits: 15 patched, 5 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -26,343 +26,343 @@ Lesson: A healthy contract is one whose books can be checked after every single 
 - alice deposits 100 USDX. The meter reads 100 USDX against 100 USDX; everything still adds up.
 - alice redeems 40 vSHARE. The meter reads 60 USDX against 60 USDX; everything still adds up.
 
-## amm-swap v2 broken by break-amm-swap-v2
+## The liquidity pool that deposited its own reserves
 
 Incident: break-amm-swap-v2 (exploit, patched, severity high).
-amm-swap v2 broken by break-amm-swap-v2 — break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
+The AMM pool calls addLiquidity as itself, moving its own cash in a circle while doubling its recorded reserves.
 
-What went wrong: break-amm-swap-v2 runs a deterministic script against amm-swap v2 and tries to break its reserves-backed invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: AMM Swap v2 upgraded to exact BigInt pricing and scoped LP tokens, but forgot to block calls where the sender is the pool itself. After Alice funds the pool with 1,000 USDX and 2,000 GOLDX, a second addLiquidity call sent from the pool’s own address pulls those same tokens out of the pool and straight back in — zero new tokens arrive, yet reserveUSDX jumps to 2,000 and reserveGOLDX to 4,000, breaking reserves-backed.
+How it was patched: AMM Swap v3 (patch-amm-swap-v3) adds a rejectSelfCall guard at the top of addLiquidity, swap, and removeLiquidity, reverting any mutating call sent by the pool’s own address before reserves change.
+Lesson: Never let a contract accept itself as a customer when crediting new deposits.
 
 ### How it happened
 
-- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract's reserves-backed rule no longer holds.
 
 ### After the patch
 
-- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
-## bonding-curve v1 broken by break-bonding-curve-v1-reserve-overflow
+## 138 self-buys push a bonding curve past JavaScript’s precision cliff
 
 Incident: break-bonding-curve-v1-reserve-overflow (exploit, patched, severity high).
-bonding-curve v1 broken by break-bonding-curve-v1-reserve-overflow — break-bonding-curve-v1-reserve-overflow runs a deterministic script against bonding-curve v1 and tries to break its reserve-integral invariant.
+Bonding Curve v1 buys from itself 138 times, keeping cash flat while pushing storage.reserve past 2^53 until float rounding breaks the integral.
 
-What went wrong: break-bonding-curve-v1-reserve-overflow runs a deterministic script against bonding-curve v1 and tries to break its reserve-integral invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Bonding Curve v1 neither blocks calls from its own address nor checks whether storage.reserve stays inside JavaScript’s safe-integer range. When the curve itself calls buy(), ctx.pull() moves USDX from the curve back to the curve (net zero), so the real balance never overflows. Meanwhile storage.reserve keeps climbing across 135 buys of 1,000,000 CURVE until it crosses 2^53 (9,007,199,254,740,992). Three more 1-token buys then round on the float64 grid and drift away from the exact closed-form price integral, breaking reserve-integral.
+How it was patched: Bonding Curve v2 (patch-bonding-curve-v2) blocks self-calls on every entry point, runs all cost and reserve math in exact BigInt, and reverts any update that would exceed Number.MAX_SAFE_INTEGER.
+Lesson: Looping a contract’s own funds can overflow accounting counters even when no new money enters the system.
 
 ### How it happened
 
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 500,009,500,000 USDX against 500,009,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,000,019,000,000 USDX against 2,000,019,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,500,028,500,000 USDX against 4,500,028,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,000,038,000,000 USDX against 8,000,038,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 12,500,047,500,000 USDX against 12,500,047,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 18,000,057,000,000 USDX against 18,000,057,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 24,500,066,500,000 USDX against 24,500,066,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 32,000,076,000,000 USDX against 32,000,076,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 40,500,085,500,000 USDX against 40,500,085,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 50,000,095,000,000 USDX against 50,000,095,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 60,500,104,500,000 USDX against 60,500,104,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 72,000,114,000,000 USDX against 72,000,114,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 84,500,123,500,000 USDX against 84,500,123,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 98,000,133,000,000 USDX against 98,000,133,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 112,500,142,500,000 USDX against 112,500,142,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 128,000,152,000,000 USDX against 128,000,152,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 144,500,161,500,000 USDX against 144,500,161,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 162,000,171,000,000 USDX against 162,000,171,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 180,500,180,500,000 USDX against 180,500,180,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 200,000,190,000,000 USDX against 200,000,190,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 220,500,199,500,000 USDX against 220,500,199,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 242,000,209,000,000 USDX against 242,000,209,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 264,500,218,500,000 USDX against 264,500,218,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 288,000,228,000,000 USDX against 288,000,228,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 312,500,237,500,000 USDX against 312,500,237,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 338,000,247,000,000 USDX against 338,000,247,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 364,500,256,500,000 USDX against 364,500,256,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 392,000,266,000,000 USDX against 392,000,266,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 420,500,275,500,000 USDX against 420,500,275,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 450,000,285,000,000 USDX against 450,000,285,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 480,500,294,500,000 USDX against 480,500,294,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 512,000,304,000,000 USDX against 512,000,304,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 544,500,313,500,000 USDX against 544,500,313,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 578,000,323,000,000 USDX against 578,000,323,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 612,500,332,500,000 USDX against 612,500,332,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 648,000,342,000,000 USDX against 648,000,342,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 684,500,351,500,000 USDX against 684,500,351,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 722,000,361,000,000 USDX against 722,000,361,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 760,500,370,500,000 USDX against 760,500,370,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 800,000,380,000,000 USDX against 800,000,380,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 840,500,389,500,000 USDX against 840,500,389,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 882,000,399,000,000 USDX against 882,000,399,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 924,500,408,500,000 USDX against 924,500,408,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 968,000,418,000,000 USDX against 968,000,418,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,012,500,427,500,000 USDX against 1,012,500,427,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,058,000,437,000,000 USDX against 1,058,000,437,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,104,500,446,500,000 USDX against 1,104,500,446,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,152,000,456,000,000 USDX against 1,152,000,456,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,200,500,465,500,000 USDX against 1,200,500,465,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,250,000,475,000,000 USDX against 1,250,000,475,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,300,500,484,500,000 USDX against 1,300,500,484,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,352,000,494,000,000 USDX against 1,352,000,494,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,404,500,503,500,000 USDX against 1,404,500,503,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,458,000,513,000,000 USDX against 1,458,000,513,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,512,500,522,500,000 USDX against 1,512,500,522,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,568,000,532,000,000 USDX against 1,568,000,532,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,624,500,541,500,000 USDX against 1,624,500,541,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,682,000,551,000,000 USDX against 1,682,000,551,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,740,500,560,500,000 USDX against 1,740,500,560,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,800,000,570,000,000 USDX against 1,800,000,570,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,860,500,579,500,000 USDX against 1,860,500,579,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,922,000,589,000,000 USDX against 1,922,000,589,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 1,984,500,598,500,000 USDX against 1,984,500,598,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,048,000,608,000,000 USDX against 2,048,000,608,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,112,500,617,500,000 USDX against 2,112,500,617,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,178,000,627,000,000 USDX against 2,178,000,627,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,244,500,636,500,000 USDX against 2,244,500,636,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,312,000,646,000,000 USDX against 2,312,000,646,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,380,500,655,500,000 USDX against 2,380,500,655,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,450,000,665,000,000 USDX against 2,450,000,665,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,520,500,674,500,000 USDX against 2,520,500,674,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,592,000,684,000,000 USDX against 2,592,000,684,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,664,500,693,500,000 USDX against 2,664,500,693,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,738,000,703,000,000 USDX against 2,738,000,703,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,812,500,712,500,000 USDX against 2,812,500,712,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,888,000,722,000,000 USDX against 2,888,000,722,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 2,964,500,731,500,000 USDX against 2,964,500,731,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,042,000,741,000,000 USDX against 3,042,000,741,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,120,500,750,500,000 USDX against 3,120,500,750,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,200,000,760,000,000 USDX against 3,200,000,760,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,280,500,769,500,000 USDX against 3,280,500,769,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,362,000,779,000,000 USDX against 3,362,000,779,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,444,500,788,500,000 USDX against 3,444,500,788,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,528,000,798,000,000 USDX against 3,528,000,798,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,612,500,807,500,000 USDX against 3,612,500,807,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,698,000,817,000,000 USDX against 3,698,000,817,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,784,500,826,500,000 USDX against 3,784,500,826,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,872,000,836,000,000 USDX against 3,872,000,836,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 3,960,500,845,500,000 USDX against 3,960,500,845,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,050,000,855,000,000 USDX against 4,050,000,855,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,140,500,864,500,000 USDX against 4,140,500,864,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,232,000,874,000,000 USDX against 4,232,000,874,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,324,500,883,500,000 USDX against 4,324,500,883,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,418,000,893,000,000 USDX against 4,418,000,893,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,512,500,902,500,000 USDX against 4,512,500,902,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,608,000,912,000,000 USDX against 4,608,000,912,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,704,500,921,500,000 USDX against 4,704,500,921,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,802,000,931,000,000 USDX against 4,802,000,931,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 4,900,500,940,500,000 USDX against 4,900,500,940,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,000,000,950,000,000 USDX against 5,000,000,950,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,100,500,959,500,000 USDX against 5,100,500,959,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,202,000,969,000,000 USDX against 5,202,000,969,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,304,500,978,500,000 USDX against 5,304,500,978,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,408,000,988,000,000 USDX against 5,408,000,988,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,512,500,997,500,000 USDX against 5,512,500,997,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,618,001,007,000,000 USDX against 5,618,001,007,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,724,501,016,500,000 USDX against 5,724,501,016,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,832,001,026,000,000 USDX against 5,832,001,026,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 5,940,501,035,500,000 USDX against 5,940,501,035,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,050,001,045,000,000 USDX against 6,050,001,045,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,160,501,054,500,000 USDX against 6,160,501,054,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,272,001,064,000,000 USDX against 6,272,001,064,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,384,501,073,500,000 USDX against 6,384,501,073,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,498,001,083,000,000 USDX against 6,498,001,083,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,612,501,092,500,000 USDX against 6,612,501,092,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,728,001,102,000,000 USDX against 6,728,001,102,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,844,501,111,500,000 USDX against 6,844,501,111,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 6,962,001,121,000,000 USDX against 6,962,001,121,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,080,501,130,500,000 USDX against 7,080,501,130,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,200,001,140,000,000 USDX against 7,200,001,140,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,320,501,149,500,000 USDX against 7,320,501,149,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,442,001,159,000,000 USDX against 7,442,001,159,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,564,501,168,500,000 USDX against 7,564,501,168,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,688,001,178,000,000 USDX against 7,688,001,178,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,812,501,187,500,000 USDX against 7,812,501,187,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 7,938,001,197,000,000 USDX against 7,938,001,197,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,064,501,206,500,000 USDX against 8,064,501,206,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,192,001,216,000,000 USDX against 8,192,001,216,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,320,501,225,500,000 USDX against 8,320,501,225,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,450,001,235,000,000 USDX against 8,450,001,235,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,580,501,244,500,000 USDX against 8,580,501,244,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,712,001,254,000,000 USDX against 8,712,001,254,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,844,501,263,500,000 USDX against 8,844,501,263,500,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 8,978,001,273,000,000 USDX against 8,978,001,273,000,000 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 9,112,501,282,500,000 USDX against 9,112,501,282,500,000 USDX; everything still adds up.
+- bonding-curve buys 1 CURVE on the bonding curve. The meter reads 9,112,501,417,500,010 USDX against 9,112,501,417,500,010 USDX; everything still adds up.
+- bonding-curve buys 1 CURVE on the bonding curve. The meter reads 9,112,501,552,500,020 USDX against 9,112,501,552,500,020 USDX; everything still adds up.
+- bonding-curve buys 1 CURVE on the bonding curve. The meter reads 9,112,501,687,500,032 USDX against 9,112,501,687,500,032 USDX — and right here the books break: the contract's reserve-integral rule no longer holds.
 
 ### After the patch
 
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
-- bonding-curve calls buy. The meter reads 200,000,000,000,000 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1000000 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- bonding-curve buys 1 CURVE on the bonding curve. The meter reads 0 USDX against 0 USDX; everything still adds up.
 
-## bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token
+## Two bonding curves printing the same unlabelled token
 
 Incident: break-bonding-curve-v2-shared-curve-token (exploit, patched, severity high).
-bonding-curve v2 broken by break-bonding-curve-v2-shared-curve-token — break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invarian
+Bonding Curve v2 mints a global CURVE token, so buying on a second curve inflates total CURVE held above the first curve’s totalSupply.
 
-What went wrong: break-bonding-curve-v2-shared-curve-token runs a deterministic script against bonding-curve v2 and tries to break its supply-matches-holders invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Bonding Curve v2 hardened its math and blocked self-calls, but it still minted tokens under the plain global ticker CURVE. When Alice buys 5 CURVE from the target curve, its totalSupply is 5 and total CURVE on chain is 5. The moment Bob buys 3 CURVE from a second, unmodified curve deployed at bonding-curve-b, total CURVE across all accounts rises to 8 while the first curve’s totalSupply is still 5 — falsifying supply-matches-holders.
+How it was patched: Bonding Curve v3 (patch-bonding-curve-v3) namespaces each deployment’s token to CURVE:<self> and sums only that scoped token in supply-matches-holders, keeping every curve’s supply isolated.
+Lesson: Every contract instance that mints its own receipt or supply token must namespace the symbol to its own address.
 
 ### How it happened
 
-- alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
-- bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+- alice buys 5 CURVE on the bonding curve. The meter reads 5 CURVE against 5 CURVE; everything still adds up.
+- bob buys 3 CURVE on the bonding curve. The meter reads 8 CURVE against 5 CURVE — and right here the books break: the contract's supply-matches-holders rule no longer holds.
 
 ### After the patch
 
-- alice calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
-- bob calls buy. The meter reads 60 USDX against 0 USDX; everything still adds up.
+- alice buys 5 CURVE on the bonding curve. The meter reads 5 CURVE against 5 CURVE; everything still adds up.
+- bob buys 3 CURVE on the bonding curve. The meter reads 5 CURVE against 5 CURVE; everything still adds up.
 
 ## The oracle that lied, and the debt that froze
 
 Incident: break-defi-suite-v1 (exploit, patched, severity critical).
-One big swap moves the oracle price 100x, two borrowers max out the pool, and the debt counter freezes at 2^53 while the cash keeps draining.
+One big swap moves the oracle price 100x, two borrowers max out the pool, and the debt counter freezes at 2^53 while cash keeps draining.
 
-What went wrong: The pool trusts a price that a single trade can move. A trader pumps the AMM, the oracle publishes the pumped price, and two borrowers borrow 2^52 USDX each against inflated collateral. Total debt lands exactly on 2^53, where adding 1 rounds back to the same number — so three more 1-USDX loans drain real cash while the recorded debt never moves.
-How it was patched: There is no patch in the repo yet. The pool needs an oracle that resists single-trade manipulation and a debt counter that cannot silently round.
-Lesson: If one trade can move your price, one trade can empty your pool.
+What went wrong: Lending Pool v1 trusts a spot oracle that one trade can swing 100x, and stores totalDebt in a plain JavaScript Number. A trader swaps 910,000 USDX on the AMM and refreshes the oracle, inflating GOLDX collateral value by ~100x. Two borrowers then borrow 2^52 USDX each, landing totalDebt right on 2^53 (9,007,199,254,740,992). Above that cliff, 2^53 + 1 rounds right back to 2^53 — so three 1-USDX loans by a third borrower drain real cash (100 down to 97) while totalDebt stays frozen, breaking cash-covers-supply.
+How it was patched: Lending Pool v2 (patch-lending-pool-v2) performs every ledger update in exact BigInt arithmetic and rejects any operation that would leave the safe-integer range, blocking the 2^53 debt freeze.
+Lesson: If one trade can move your price and your counter silently rounds, an attacker can empty cash off the books.
 
 ### How it happened
 
@@ -381,7 +381,7 @@ Lesson: If one trade can move your price, one trade can empty your pool.
 - b2 borrows 4503599627370496 USDX. The meter reads 9,007,199,254,741,092 USDX against 9,007,199,254,741,092 USDX; everything still adds up.
 - b3 borrows 1 USDX. The meter reads 9,007,199,254,741,092 USDX against 9,007,199,254,741,092 USDX; everything still adds up.
 - b3 borrows 1 USDX. The meter reads 9,007,199,254,741,090 USDX against 9,007,199,254,741,092 USDX — the books no longer balance.
-- b3 borrows 1 USDX. The meter reads 9,007,199,254,741,088 USDX against 9,007,199,254,741,092 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- b3 borrows 1 USDX. The meter reads 9,007,199,254,741,088 USDX against 9,007,199,254,741,092 USDX — and right here the books break: the contract's cash-covers-supply rule no longer holds.
 
 ### After the patch
 
@@ -407,103 +407,194 @@ Lesson: If one trade can move your price, one trade can empty your pool.
 Incident: break-flash-loan-router-v1 (exploit, patched, severity high).
 A borrower returns the flash loan by depositing it, so the router counts the same 1,000 USDX as both repaid and newly deposited.
 
-What went wrong: The router’s only repayment test is “is my balance back where it was?” A malicious receiver answers that test by handing the borrowed money straight back as a deposit. The balance is whole, the test passes, and the books now claim 2,000 USDX of deposits against 1,000 USDX in the till.
-How it was patched: Router v2 refuses deposits that arrive from inside a flash-loan callback, so the trick reverts the whole loan instead of doubling the deposits.
-Lesson: Never trust a balance check that the callback can satisfy with the same money.
+What went wrong: Flash-Loan Router v1 only verifies repayment by checking whether its USDX balance after the callback is at least what it was before. A malicious receiver contract takes a 1,000 USDX flash loan (whose integer fee rounds to 0) and hands the exact same 1,000 USDX straight back through router.deposit(). The router sees its cash is whole and marks the loan repaid, yet its deposit ledger now owes 2,000 USDX against only 1,000 USDX in the vault, breaking reserves-cover-deposits.
+How it was patched: Flash-Loan Router v2 (patch-flash-loan-router-v2) adds a re-entrancy lock that refuses deposit() calls during an active flash loan, reverting the double-counting callback cleanly.
+Lesson: Never trust a balance check that an untrusted callback can satisfy by opening a new liability with your own money.
 
 ### How it happened
 
 - lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.
 
 ### After the patch
 
 - lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
-## governance-treasury v2 broken by break-governance-treasury-v2-self-deposit
+## The treasury that minted voting shares from its own vault
 
 Incident: break-governance-treasury-v2-self-deposit (exploit, patched, severity high).
-governance-treasury v2 broken by break-governance-treasury-v2-self-deposit — break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invar
+Calling deposit() from the treasury’s own address recycles its 1,000 USDX twice, claiming 2,000 USDX of assets against 1,000 held.
 
-What went wrong: break-governance-treasury-v2-self-deposit runs a deterministic script against governance-treasury v2 and tries to break its assets-backed invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Governance Treasury v2 hardened its math and scoped vGOV tokens, but never blocked calls where ctx.sender === ctx.self. Starting with 1,000 USDX already sitting in the treasury account, the treasury calls deposit(1000) twice as itself. Each call pulls 1,000 USDX from the treasury straight back into the treasury (net zero cash in), yet increments storage.assets by 1,000 and mints 1,000 new vGOV. After the second call, reported assets reach 2,000 USDX while real reserves remain 1,000 USDX, breaking assets-backed.
+How it was patched: Governance Treasury v3 (patch-governance-treasury-v3) runs rejectSelfCall at the entry of deposit, leave, propose, vote, and executeProposal, reverting any self-sent treasury transaction immediately.
+Lesson: A treasury must never accept itself as a depositor, or its own balance becomes an infinite vote and asset printer.
 
 ### How it happened
 
-- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
+- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
 
 ### After the patch
 
 - governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 - governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 
-## lending-pool v2 broken by break-lending-pool-v2-self-supply
+## The lending pool that lent itself its own deposits
 
 Incident: break-lending-pool-v2-self-supply (exploit, patched, severity high).
-lending-pool v2 broken by break-lending-pool-v2-self-supply — break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
+A single supply() call sent from lending-pool’s own address doubles totalSupplied to 2,000 USDX while only 1,000 USDX exists.
 
-What went wrong: break-lending-pool-v2-self-supply runs a deterministic script against lending-pool v2 and tries to break its cash-covers-supply invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Lending Pool v2 eliminated v1’s float64 overflow bug, but left supply() open to calls from the pool’s own address. After an honest lender supplies 1,000 USDX, a second transaction sends supply(1000) with from = lending-pool. ctx.pull() moves 1,000 USDX from the pool back to the pool (net zero inflow), while totalSupplied climbs from 1,000 to 2,000 USDX. With 1,000 USDX cash and 0 debt against 2,000 USDX owed to suppliers, cash-covers-supply breaks immediately.
+How it was patched: Lending Pool v3 (patch-lending-pool-v3) rejects calls where ctx.sender === ctx.self on every entry point while keeping v2’s exact BigInt accounting and own-property storage reads.
+Lesson: Hardening math does not protect a ledger if a contract can still deposit its own balance as new user funds.
 
 ### How it happened
 
 - lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 2,000 USDX — and right here the books break: the contract's cash-covers-supply rule no longer holds.
 
 ### After the patch
 
 - lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
-## quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation
+## The underwriter named __proto__ whose deposit vanished from the books
 
-Incident: break-quadratic-grant-pool-v1-forced-donation (exploit, patched, severity high).
-quadratic-grant-pool v1 broken by break-quadratic-grant-pool-v1-forced-donation — break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-ma
+Incident: break-parametric-crop-insurance-v1-proto-underwriter (exploit, patched, severity high).
+A real 100 USDX capital deposit from an account named __proto__ grows poolCapital but silently fails to record an underwriter balance.
 
-What went wrong: break-quadratic-grant-pool-v1-forced-donation runs a deterministic script against quadratic-grant-pool v1 and tries to break its escrow-matches-live-rounds invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
-
-### How it happened
-
-- steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.
-
-### After the patch
-
-- steward calls openRound. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- attacker calls donate. The meter reads 1,001 USDX against 0 USDX; everything still adds up.
-
-## salary-stream v1 broken by break-salary-stream-v1-force-feed
-
-Incident: break-salary-stream-v1-force-feed (exploit, patched, severity high).
-salary-stream v1 broken by break-salary-stream-v1-force-feed — break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
-
-What went wrong: break-salary-stream-v1-force-feed runs a deterministic script against salary-stream v1 and tries to break its streams-conserve-funds invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Parametric Crop Insurance v1 tracks each underwriter’s stake in a plain JavaScript object using s.underwriters[ctx.sender] = nextUser. When a funded account literally named "__proto__" calls depositCapital(100), JavaScript treats the property write as the built-in __proto__ setter and silently ignores the numeric value. Meanwhile ctx.pull() takes the real 100 USDX and poolCapital rises by 100. The invariant checks that poolCapital equals the sum of recorded underwriters plus premiums minus claims — and the missing 100 USDX permanently breaks capital-accounting-exact.
+How it was patched: Parametric Crop Insurance v2 (patch-parametric-crop-insurance-v2) validates every account key to reject __proto__, prototype, and constructor, writes map entries via Object.defineProperty, and adds an underwriters-are-own-accounts invariant.
+Lesson: Never index a plain JavaScript object with untrusted account names without blocking prototype keys and using safe property writes.
 
 ### How it happened
 
-- acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
+- admin calls setOracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- underwriter1 underwrites 3000 USDX of insurance capital. The meter reads 3,000 USDX against 3,000 USDX; everything still adds up.
+- farmer1 buys a drought insurance policy. The meter reads 3,150 USDX against 3,150 USDX; everything still adds up.
+- farmer2 buys a drought insurance policy. The meter reads 3,270 USDX against 3,270 USDX; everything still adds up.
+- noaa-oracle calls reportRainfall. The meter reads 3,270 USDX against 3,270 USDX; everything still adds up.
+- farmer1 settles policy #0. The meter reads 2,270 USDX against 2,270 USDX; everything still adds up.
+- noaa-oracle calls reportRainfall. The meter reads 2,270 USDX against 2,270 USDX; everything still adds up.
+- underwriter1 settles policy #1. The meter reads 2,270 USDX against 2,270 USDX; everything still adds up.
+- underwriter1 withdraws 1000 USDX of insurance capital. The meter reads 1,270 USDX against 1,270 USDX; everything still adds up.
+- __proto__ underwrites 100 USDX of insurance capital. The meter reads 1,270 USDX against 1,370 USDX — and right here the books break: the contract's capital-accounting-exact rule no longer holds.
 
 ### After the patch
 
-- acme calls createStream. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- donor calls donate. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
+- admin calls setOracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- underwriter1 underwrites 3000 USDX of insurance capital. The meter reads 3,000 USDX against 3,000 USDX; everything still adds up.
+- farmer1 buys a drought insurance policy. The meter reads 3,150 USDX against 3,150 USDX; everything still adds up.
+- farmer2 buys a drought insurance policy. The meter reads 3,270 USDX against 3,270 USDX; everything still adds up.
+- noaa-oracle calls reportRainfall. The meter reads 3,270 USDX against 3,270 USDX; everything still adds up.
+- farmer1 settles policy #0. The meter reads 2,270 USDX against 2,270 USDX; everything still adds up.
+- noaa-oracle calls reportRainfall. The meter reads 2,270 USDX against 2,270 USDX; everything still adds up.
+- underwriter1 settles policy #1. The meter reads 2,270 USDX against 2,270 USDX; everything still adds up.
+- underwriter1 withdraws 1000 USDX of insurance capital. The meter reads 1,270 USDX against 1,270 USDX; everything still adds up.
+- __proto__ underwrites 100 USDX of insurance capital. The meter reads 1,270 USDX against 1,270 USDX; everything still adds up.
+
+## One spare dollar poisons a quadratic grant pool’s audit
+
+Incident: break-quadratic-grant-pool-v1-forced-donation (exploit, patched, severity medium).
+Sending 1 unsolicited USDX straight to Quadratic Grant Pool v1 makes held cash (1,001) exceed accounted escrow (1,000), breaking strict equality.
+
+What went wrong: After a steward opens a 1,000-USDX matching round, Quadratic Grant Pool v1 enforces a strict equality invariant: every token balance held by the contract must exactly equal the sum of active round pools and held donations. Because any external contract can transfer tokens directly to the pool’s address without calling openRound() or contribute(), a helper contract simply pushes 1 USDX to quadratic-grant-pool. Held cash rises to 1,001 USDX against 1,000 USDX accounted in rounds — and strict equality fails forever.
+How it was patched: Quadratic Grant Pool v2 (patch-quadratic-grant-pool-v2) changes escrow-matches-live-rounds to a solvency check (held >= expected), adds sweepExcess() to recover unsolicited donations, blocks self-calls, and enforces own-property reads.
+Lesson: Contracts cannot refuse incoming transfers, so balance invariants should prove solvency (>=), never strict equality (===).
+
+### How it happened
+
+- steward opens grant round round-1 with 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- attacker sends an unsolicited 1 USDX transfer to quadratic-grant-pool. The meter reads 1,001 USDX against 1,000 USDX — and right here the books break: the contract's escrow-matches-live-rounds rule no longer holds.
+
+### After the patch
+
+- steward opens grant round round-1 with 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- attacker sends an unsolicited 1 USDX transfer to quadratic-grant-pool. The meter reads 1,001 USDX against 1,000 USDX; everything still adds up.
+
+## Force-feeding a payroll contract breaks its conservation law
+
+Incident: break-salary-stream-v1-force-feed (exploit, patched, severity medium).
+Transferring 1,000 unsolicited USDX straight into Salary Stream v1 pushes held + paidOut to 2,000 against 1,000 funded, breaking conservation.
+
+What went wrong: Salary Stream v1 assumes every USDX inside the contract arrived through createStream(), so its streams-conserve-funds invariant requires held + totalOut === totalFunded. After Acme creates a normal 1,000 USDX stream for Bob, a donor helper executes a plain ctx.transfer() of 1,000 USDX directly to salary-stream. No stream method runs and totalFunded stays 1,000, while held jumps to 2,000 USDX — breaking strict equality even though Bob’s stream is still fully funded.
+How it was patched: Salary Stream v2 (patch-salary-stream-v2) turns streams-conserve-funds into a solvency check (held + totalOut >= totalFunded), keeps exact internal ledger checks separately, and blocks self-calls and prototype keys.
+Lesson: Separate internal ledger equality from external token balance solvency so stray transfers can never break your audit.
+
+### How it happened
+
+- acme creates a 1000 USDX salary stream for bob. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- donor sends an unsolicited 1000 USDX transfer to salary-stream. The meter reads 2,000 USDX against 1,000 USDX — and right here the books break: the contract's streams-conserve-funds rule no longer holds.
+
+### After the patch
+
+- acme creates a 1000 USDX salary stream for bob. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- donor sends an unsolicited 1000 USDX transfer to salary-stream. The meter reads 2,000 USDX against 1,000 USDX; everything still adds up.
+
+## The auction that crowned a loser below the reserve price
+
+Incident: break-sealed-bid-auction-v1-below-reserve (exploit, patched, severity medium).
+Alice bids 500 USDX against a 1,000 USDX reserve; settle() refunds her but forgets to clear highestBidder, breaking winner-meets-reserve.
+
+What went wrong: During revealBid(), Sealed-Bid Auction v1 stores any positive bid higher than the previous best in auction.highestBid and auction.highestBidder — even when the bid falls short of the seller’s reserve price. Alice commits and reveals a 500 USDX bid on an auction with a 1,000 USDX reserve. When the seller calls settle(), the contract rightly sees hasWinner = false and refunds Alice’s 500 USDX, but never clears highestBidder or highestBid before marking the auction settled. The settled auction now names Alice as winner at 500 < 1,000, breaking winner-meets-reserve.
+How it was patched: Sealed-Bid Auction v2 (patch-sealed-bid-auction-v2) funnels settlement outcomes through a single recordWinner() helper that clears highestBidder to null and highestBid to 0 whenever the top bid misses the reserve.
+Lesson: When a state machine takes the “no winner” branch, clear every winner field — not just the payout.
+
+### How it happened
+
+- seller opens sealed-bid auction "Rare chronometer" (reserve 1000 USDX). The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- alice commits a 500 USDX sealed bid on auction #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- alice reveals a 500 USDX bid on auction #0. The meter reads 500 USDX against 1,000 USDX; everything still adds up.
+- seller settles auction #0. The meter reads 500 USDX against 1,000 USDX — and right here the books break: the contract's winner-meets-reserve rule no longer holds.
+
+### After the patch
+
+- seller opens sealed-bid auction "Rare chronometer" (reserve 1000 USDX). The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- alice commits a 500 USDX sealed bid on auction #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+- alice reveals a 500 USDX bid on auction #0. The meter reads 500 USDX against 1,000 USDX; everything still adds up.
+- seller settles auction #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
+
+## Fixing the reserve bug left the force-feed door wide open
+
+Incident: break-sealed-bid-auction-v2-force-feed (exploit, patched, severity medium).
+A donor helper transfers 500 unsolicited USDX to Sealed-Bid Auction v2, raising held cash above totalDeposited and breaking conservation.
+
+What went wrong: Sealed-Bid Auction v2 cleanly fixed v1’s below-reserve winner bug, yet left auction-funds-conserved written as an exact equality: held + totalPaidOut === totalDeposited. After a normal auction finishes with every deposit paid out and 0 USDX remaining, a donor helper simply calls ctx.transfer() to push 500 USDX to sealed-bid-auction. The auction holds 500 USDX of inert surplus that never passed through commitBid(), breaking strict equality even though no bidder or seller lost a cent.
+How it was patched: Sealed-Bid Auction v3 (patch-sealed-bid-auction-v3) turns auction-funds-conserved into a solvency bound (held >= deposited - paidOut) and moves exact accounting into a storage-only ledger-matches-auctions invariant.
+Lesson: Track exact accounting on internal storage ledgers and check external balances for solvency, never brittle equality.
+
+### How it happened
+
+- dave opens sealed-bid auction "Vintage clock" (reserve 100 USDX). The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice commits a 500 USDX sealed bid on auction #0. The meter reads 500 USDX against 500 USDX; everything still adds up.
+- bob commits a 800 USDX sealed bid on auction #0. The meter reads 1,300 USDX against 1,300 USDX; everything still adds up.
+- carol commits a 300 USDX sealed bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- alice reveals a 500 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- bob reveals a 800 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- carol reveals a 300 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- dave settles auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- mallory sends an unsolicited 500 USDX transfer to sealed-bid-auction. The meter reads 2,100 USDX against 1,600 USDX — and right here the books break: the contract's auction-funds-conserved rule no longer holds.
+
+### After the patch
+
+- dave opens sealed-bid auction "Vintage clock" (reserve 100 USDX). The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice commits a 500 USDX sealed bid on auction #0. The meter reads 500 USDX against 500 USDX; everything still adds up.
+- bob commits a 800 USDX sealed bid on auction #0. The meter reads 1,300 USDX against 1,300 USDX; everything still adds up.
+- carol commits a 300 USDX sealed bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- alice reveals a 500 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- bob reveals a 800 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- carol reveals a 300 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- dave settles auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- mallory sends an unsolicited 500 USDX transfer to sealed-bid-auction. The meter reads 2,100 USDX against 1,600 USDX; everything still adds up.
 
 ## When the numbers stop adding up
 
 Incident: break-share-vault-v1 (exploit, patched, severity critical).
 Past 2^53, the vault’s share counter and the real share supply drift apart by two shares — and the ledger can no longer prove itself.
 
-What went wrong: JavaScript Numbers are exact only up to 2^53. The vault keeps its share total in one, and once deposits push it past that line the float grid rounds to steps of two. A two-share redeem then leaves the recorded total two shares below the shares people actually hold.
-How it was patched: There is no patch in the repo yet. The honest fix is integer-exact accounting — never let a share total be a float.
+What went wrong: JavaScript Numbers are exact only up to 2^53. Share Vault v1 stores totalShares and computes pro-rata shares in ordinary Numbers without checking safe-integer limits. Alice’s deposit and redeem nudge totalShares one share ahead of totalAssets, and Bob’s large fill deposit pushes totalShares to 2^53 + 1,264 — past the precision cliff where floats step by two. When Bob then redeems 2 shares, real balances drop by 2 while float subtraction rounds totalShares two shares below the sum of held vSHARE, breaking shares-match-supply.
+How it was patched: Share Vault v2 (patch-share-vault-v2) switches pro-rata math to exact BigInt, reverts any update leaving the safe-integer range, namespaces shares per vault (vSHARE:<address>), and blocks self-deposits.
 Lesson: A counter that cannot represent its own values is not a counter at all.
 
 ### How it happened
@@ -511,7 +602,7 @@ Lesson: A counter that cannot represent its own values is not a counter at all.
 - alice deposits 6698886395592704 USDX. The meter reads 6,698,886,395,592,704 vSHARE against 6,698,886,395,592,704 vSHARE; everything still adds up.
 - alice redeems 6691773548068863 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
 - bob deposits 9000086407217151 USDX. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,256 vSHARE; everything still adds up.
-- bob redeems 2 vSHARE. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,254 vSHARE — and right here the books break: the contract can no longer show it holds what it owes.
+- bob redeems 2 vSHARE. The meter reads 9,007,199,254,742,256 vSHARE against 9,007,199,254,742,254 vSHARE — and right here the books break: the contract's shares-match-supply rule no longer holds.
 
 ### After the patch
 
@@ -523,10 +614,10 @@ Lesson: A counter that cannot represent its own values is not a counter at all.
 ## The withdrawal that was paid and still owed
 
 Incident: break-time-suite-v1 (exploit, patched, severity critical).
-A 400 USDX withdrawal is paid out, yet the vault’s per-owner balance never drops, so the same 1,000 USDX can be queued for withdrawal a second time.
+A 400 USDX withdrawal is paid out, yet the vault’s per-owner balance never drops, so the same 1,000 USDX can be queued again.
 
-What went wrong: executeWithdraw pays the request and lowers totalDeposits, but it never lowers the per-owner deposit balance. queueWithdraw sizes every new request from that stale balance, so after alice withdraws 400 of her 1,000 USDX she can still queue all 1,000. Pending requests then total 1,000 USDX against 600 USDX of deposits, and the last 400 USDX of her queued money can never be paid.
-How it was patched: No patch is merged for this one yet — it is the lab’s single open threat. The fix is to debit the per-owner deposit balance inside executeWithdraw, the same place the withdrawal is paid from.
+What went wrong: When Alice withdraws 400 of her 1,000 USDX after the 600-second timelock, executeWithdraw() sends her 400 USDX and lowers totalDeposits to 600 — but it never subtracts 400 from deposits[alice]. Because queueWithdraw() computes available funds from that stale per-owner figure (1,000 - 0), Alice can immediately queue a brand-new 1,000 USDX withdrawal. Pending requests now total 1,000 USDX against only 600 USDX left in the vault, breaking queued-within-deposits and making the second request unpayable.
+How it was patched: Timelock Vault v2 (patch-timelock-vault-v2) adds the missing debit of deposits[owner] inside executeWithdraw(), keeping totalDeposits, queued[owner], and deposits[owner] strictly synchronized.
 Lesson: When money leaves, every copy of the number that described it has to leave too.
 
 ### How it happened
@@ -536,7 +627,7 @@ Lesson: When money leaves, every copy of the number that described it has to lea
 - alice queues a 400 USDX withdrawal. The meter reads 400 USDX against 1,000 USDX; everything still adds up.
 - alice executes withdrawal request #0. The meter reads 0 USDX against 600 USDX; everything still adds up.
 - alice queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 600 USDX — the books no longer balance.
-- alice executes withdrawal request #1. The meter reads 1,000 USDX against 600 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- alice executes withdrawal request #1. The meter reads 1,000 USDX against 600 USDX — and right here the books break: the contract's queued-within-deposits rule no longer holds.
 
 ### After the patch
 
@@ -547,14 +638,14 @@ Lesson: When money leaves, every copy of the number that described it has to lea
 - alice queues a 1000 USDX withdrawal. The meter reads 0 USDX against 600 USDX; everything still adds up.
 - alice executes withdrawal request #1. The meter reads 0 USDX against 600 USDX; everything still adds up.
 
-## timelock-vault v2 broken by break-timelock-vault-v2-inherited-key
+## The account named “constructor” that emptied someone else’s vault
 
-Incident: break-timelock-vault-v2-inherited-key (exploit, patched, severity high).
-timelock-vault v2 broken by break-timelock-vault-v2-inherited-key — break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
+Incident: break-timelock-vault-v2-inherited-key (exploit, patched, severity critical).
+An unfunded account named "constructor" triggers NaN math via Object.prototype lookup, draining Alice’s 1,000 USDX without ever depositing.
 
-What went wrong: break-timelock-vault-v2-inherited-key runs a deterministic script against timelock-vault v2 and tries to break its queued-within-deposits invariant.
-How it was patched: A patch exists in the repo: see the after run for the fixed behaviour.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Timelock Vault v2 fixed v1’s stale deposit counter, but still read per-owner maps with plain lookups like s.deposits[owner] ?? 0. For an account named "constructor" (an inherited property on Object.prototype), both s.deposits["constructor"] and s.queued["constructor"] return JavaScript’s Object function instead of 0. Subtracting them yields NaN, and the guard `amount > NaN` is always false! With zero deposits, "constructor" queues 1,000 USDX, waits 600 seconds, withdraws all of Alice’s money, and queues another 1,000 USDX against an empty vault.
+How it was patched: Timelock Vault v3 (patch-timelock-vault-v3) guards every per-owner map read with Object.hasOwn and rejects reserved prototype keys, blocking the NaN bypass while preserving all v2 fixes.
+Lesson: Never trust `amount > available` when an inherited prototype property can turn `available` into NaN.
 
 ### How it happened
 
@@ -562,7 +653,7 @@ Lesson: Read the trace: the numbers tell the story.
 - alice deposits 1000 USDX. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 - constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - constructor executes withdrawal request #0. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 0 USDX — and right here the books break: the contract can no longer show it holds what it owes.
+- constructor queues a 1000 USDX withdrawal. The meter reads 1,000 USDX against 0 USDX — and right here the books break: the contract's queued-within-deposits rule no longer holds.
 
 ### After the patch
 
@@ -572,145 +663,100 @@ Lesson: Read the trace: the numbers tell the story.
 - constructor executes withdrawal request #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 - constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 
-## amm-swap v3 broken by break-amm-swap-v3-cross-pool-drain
+## One pool drains another by posing as its liquidity provider
 
 Incident: break-amm-swap-v3-cross-pool-drain (exploit, open, severity critical).
-amm-swap v3 broken by break-amm-swap-v3-cross-pool-drain — break-amm-swap-v3-cross-pool-drain runs a deterministic script against amm-swap v3 and tries to break its reserves-backed invariant.
+A target AMM v3 pool is named as sender to a second AMM v3 pool, draining its reserves while its own books stay frozen.
 
-What went wrong: break-amm-swap-v3-cross-pool-drain runs a deterministic script against amm-swap v3 and tries to break its reserves-backed invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: AMM Swap v3 stopped a pool from calling itself, because ctx.sender === ctx.self now reverts. However, that check only protects against the same address. When a second, completely honest AMM Swap v3 pool is deployed at amm-swap-2, calling amm-swap-2.addLiquidity() with from = amm-swap passes the sibling’s self-call check. The sibling pulls 1,000 USDX and 2,000 GOLDX straight out of the target pool’s balance while the target pool’s reserveUSDX and reserveGOLDX counters never move, breaking reserves-backed.
+How it was patched: Still open — no v4 patch is merged yet. Fixing this class of cross-contract pull requires the chain or token layer to forbid arbitrary contract-address senders or require explicit allowance approval before pull().
+Lesson: Checking sender !== self protects one address from itself, not from an unauthenticated pull by a neighbor.
 
 ### How it happened
 
-- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 10,000 USDX against 0 USDX; everything still adds up.
-- alice swaps 1000 USDX on the AMM. The meter reads 11,000 USDX against 0 USDX; everything still adds up.
-- alice calls removeLiquidity. The meter reads 5,500 USDX against 0 USDX; everything still adds up.
-- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 0 USDX; everything still adds up.
+- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 10,000 USDX against 10,000 USDX; everything still adds up.
+- alice swaps 1000 USDX on the AMM. The meter reads 11,000 USDX against 11,000 USDX; everything still adds up.
+- alice removes 5000 LP shares from the AMM. The meter reads 5,500 USDX against 5,500 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 5,500 USDX — and right here the books break: the contract's reserves-backed rule no longer holds.
 
-## lending-pool v3 broken by break-lending-pool-v3-oracle-pull
+## The price oracle that stole the vault’s collateral while answering a quote
 
 Incident: break-lending-pool-v3-oracle-pull (exploit, open, severity critical).
-lending-pool v3 broken by break-lending-pool-v3-oracle-pull — break-lending-pool-v3-oracle-pull runs a deterministic script against lending-pool v3 and tries to break its collateral-backed invariant.
+During a normal borrow, a malicious price oracle pulls all 4,000 GOLDX collateral directly from Lending Pool v3 while returning a valid price.
 
-What went wrong: break-lending-pool-v3-oracle-pull runs a deterministic script against lending-pool v3 and tries to break its collateral-backed invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
-
-### How it happened
-
-- admin configures draining-oracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- lender supplies 10000 USDX. The meter reads 10,000 USDX against 0 USDX; everything still adds up.
-- borrower locks 4000 GOLDX as collateral. The meter reads 10,000 USDX against 0 USDX; everything still adds up.
-- borrower borrows 500 USDX. The meter reads 9,500 USDX against 0 USDX; everything still adds up.
-
-## parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter
-
-Incident: break-parametric-crop-insurance-v1-proto-underwriter (exploit, open, severity critical).
-parametric-crop-insurance v1 broken by break-parametric-crop-insurance-v1-proto-underwriter — break-parametric-crop-insurance-v1-proto-underwriter runs a deterministic script against parametric-crop-insurance v1 and trie
-
-What went wrong: break-parametric-crop-insurance-v1-proto-underwriter runs a deterministic script against parametric-crop-insurance v1 and tries to break its capital-accounting-exact invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Whenever a borrower calls borrow(), Lending Pool v3 invokes ctx.call(oracle, "price") to value collateral. Inside that nested call, ctx.sender is the lending pool itself — and in this engine, any callee can invoke ctx.pull() on its caller. A rogue oracle configured by admin simply pulls all 4,000 GOLDX out of ctx.sender (the lending pool) and still returns a valid positive price (500,000). The borrow succeeds, totalCollateral still claims 4,000 GOLDX, and the pool actually holds 0 GOLDX, breaking collateral-backed.
+How it was patched: Still open — no v4 patch is merged yet. Closing this requires either a read-only static-call primitive in the engine or checking inside the pool that its USDX and GOLDX balances never drop during an oracle read.
+Lesson: Treat every external call — even a seemingly harmless price lookup — as untrusted code that may touch your balances.
 
 ### How it happened
 
-- admin calls setOracle. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- underwriter1 calls depositCapital. The meter reads 3,000 USDX against 0 USDX; everything still adds up.
-- farmer1 calls buyPolicy. The meter reads 3,150 USDX against 0 USDX; everything still adds up.
-- farmer2 calls buyPolicy. The meter reads 3,270 USDX against 0 USDX; everything still adds up.
-- noaa-oracle calls reportRainfall. The meter reads 3,270 USDX against 0 USDX; everything still adds up.
-- farmer1 calls settlePolicy. The meter reads 2,270 USDX against 0 USDX; everything still adds up.
-- noaa-oracle calls reportRainfall. The meter reads 2,270 USDX against 0 USDX; everything still adds up.
-- underwriter1 calls settlePolicy. The meter reads 2,270 USDX against 0 USDX; everything still adds up.
-- underwriter1 calls withdrawCapital. The meter reads 1,270 USDX against 0 USDX; everything still adds up.
-- __proto__ calls depositCapital. The meter reads 1,370 USDX against 0 USDX; everything still adds up.
+- admin configures draining-oracle. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
+- lender supplies 10000 USDX. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
+- borrower locks 4000 GOLDX as collateral. The meter reads 4,000 GOLDX against 4,000 GOLDX; everything still adds up.
+- borrower borrows 500 USDX. The meter reads 0 GOLDX against 4,000 GOLDX — and right here the books break: the contract's collateral-backed rule no longer holds.
 
-## rental-deposit-escrow v1 broken by break-rental-deposit-escrow-v1-impersonation-drain
+## An escrow account drained through a bystander AMM swap
 
 Incident: break-rental-deposit-escrow-v1-impersonation-drain (exploit, open, severity critical).
-rental-deposit-escrow v1 broken by break-rental-deposit-escrow-v1-impersonation-drain — break-rental-deposit-escrow-v1-impersonation-drain runs a deterministic script against rental-deposit-escrow v1 and tries to break i
+A transaction sent with from = rental-deposit-escrow swaps the escrow’s 1,000 USDX on an AMM pool, leaving 0 USDX to back active leases.
 
-What went wrong: break-rental-deposit-escrow-v1-impersonation-drain runs a deterministic script against rental-deposit-escrow v1 and tries to break its escrow-backed invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Rental Deposit Escrow v1 tracks tenant security deposits accurately across offer, fund, claim, and settle — assuming no code outside its own methods can move its USDX. Because the engine accepts any top-level from address and amm-swap v3 only checks that sender !== amm-swap, a single transaction calling amm-pool.swap("USDX", 1000, 1) with from = rental-deposit-escrow pulls the tenant’s 1,000 USDX deposit straight out of the escrow into the AMM. The escrow’s held USDX drops to 0 while escrowed stays at 1,000, breaking escrow-backed.
+How it was patched: Still open — no v2 patch is merged yet. Closing cross-contract impersonation pulls requires chain-level caller authentication (forbidding top-level transactions from deployed contract addresses) or explicit token allowances.
+Lesson: An escrow’s internal ledger is only as safe as the boundary stopping outside transactions from spending its account.
 
 ### How it happened
 
-- landlord calls offer. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- landlord calls offer. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- tenant-a calls fund. The meter reads 1,500 USDX against 0 USDX; everything still adds up.
-- tenant-b calls fund. The meter reads 3,500 USDX against 0 USDX; everything still adds up.
-- landlord calls claimDeductions. The meter reads 3,500 USDX against 0 USDX; everything still adds up.
-- tenant-a calls accept. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
-- landlord calls claimDeductions. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
-- tenant-b calls dispute. The meter reads 2,000 USDX against 0 USDX; everything still adds up.
+- landlord offers a 1500 USDX lease escrow to tenant-a. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- landlord offers a 2000 USDX lease escrow to tenant-b. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- tenant-a funds lease escrow #0. The meter reads 1,500 USDX against 1,500 USDX; everything still adds up.
+- tenant-b funds lease escrow #1. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
+- landlord calls claimDeductions. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
+- tenant-a calls accept. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- landlord calls claimDeductions. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- tenant-b calls dispute. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
 - arbiter calls resolve. The meter reads 0 USDX against 0 USDX; everything still adds up.
 - alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
 - alice swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice calls removeLiquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- landlord calls offer. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- tenant-c calls fund. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
-- rental-deposit-escrow swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice removes 5000 LP shares from the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- landlord offers a 1000 USDX lease escrow to tenant-c. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- tenant-c funds lease escrow #2. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- rental-deposit-escrow swaps 1000 USDX on the AMM. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's escrow-backed rule no longer holds.
 
-## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve
+## A cancelled salary stream breaks a sealed-bid auction
 
-Incident: break-sealed-bid-auction-v1-below-reserve (exploit, open, severity critical).
-sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-below-reserve — break-sealed-bid-auction-v1-below-reserve runs a deterministic script against sealed-bid-auction v1 and tries to break its winner-meets-reserve 
+Incident: break-sealed-bid-auction-v1-unsolicited-payment (exploit, open, severity medium).
+Mallory streams 10 USDX to Sealed-Bid Auction v1 via an unmodified Salary Stream contract, breaking strict conservation without any helper.
 
-What went wrong: break-sealed-bid-auction-v1-below-reserve runs a deterministic script against sealed-bid-auction v1 and tries to break its winner-meets-reserve invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
-
-### How it happened
-
-- seller calls createAuction. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
-- alice calls revealBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
-- seller calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.
-
-## sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-unsolicited-payment
-
-Incident: break-sealed-bid-auction-v1-unsolicited-payment (exploit, open, severity critical).
-sealed-bid-auction v1 broken by break-sealed-bid-auction-v1-unsolicited-payment — break-sealed-bid-auction-v1-unsolicited-payment runs a deterministic script against sealed-bid-auction v1 and tries to break its auction-f
-
-What went wrong: break-sealed-bid-auction-v1-unsolicited-payment runs a deterministic script against sealed-bid-auction v1 and tries to break its auction-funds-conserved invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: Sealed-Bid Auction v1 enforces strict equality on its cash balance: held + totalPaidOut === totalDeposited. Even without writing a custom donor helper, Mallory deploys a stock Salary Stream contract, creates a 10 USDX stream naming sealed-bid-auction as the employee, waits 10 seconds for it to vest, and calls cancelStream(). The payroll contract dutifully pays 10 USDX straight into sealed-bid-auction. Held cash rises by 10 USDX while totalDeposited stays unchanged, breaking auction-funds-conserved.
+How it was patched: Open against v1 directly (no dedicated patch module targets this v1 exploit id; the same force-feed class was later closed in Sealed-Bid Auction v3 by relaxing conservation to solvency).
+Lesson: Even honest composable contracts can send your contract tokens unexpectedly; balance checks must tolerate surplus cash.
 
 ### How it happened
 
-- dave calls createAuction. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
-- bob calls commitBid. The meter reads 1,300 USDX against 0 USDX; everything still adds up.
-- carol calls commitBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- alice calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- bob calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- carol calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- dave calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- mallory calls createStream. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- mallory calls cancelStream. The meter reads 10 USDX against 0 USDX; everything still adds up.
+- dave opens sealed-bid auction "Vintage clock" (reserve 100 USDX). The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice commits a 500 USDX sealed bid on auction #0. The meter reads 500 USDX against 500 USDX; everything still adds up.
+- bob commits a 800 USDX sealed bid on auction #0. The meter reads 1,300 USDX against 1,300 USDX; everything still adds up.
+- carol commits a 300 USDX sealed bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- alice reveals a 500 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- bob reveals a 800 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- carol reveals a 300 USDX bid on auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- dave settles auction #0. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- mallory creates a 10 USDX salary stream for sealed-bid-auction. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
+- mallory cancels salary stream #0. The meter reads 1,610 USDX against 1,600 USDX — and right here the books break: the contract's auction-funds-conserved rule no longer holds.
 
-## sealed-bid-auction v2 broken by break-sealed-bid-auction-v2-force-feed
+## share-vault v2 — assets-backed walkthrough
 
-Incident: break-sealed-bid-auction-v2-force-feed (exploit, open, severity critical).
-sealed-bid-auction v2 broken by break-sealed-bid-auction-v2-force-feed — break-sealed-bid-auction-v2-force-feed runs a deterministic script against sealed-bid-auction v2 and tries to break its auction-funds-conserved inv
+Incident: break-share-vault-v2-cross-vault-pull (exploit, open, severity critical).
+Replay of break-share-vault-v2-cross-vault-pull showing how share-vault v2 violates assets-backed.
 
-What went wrong: break-sealed-bid-auction-v2-force-feed runs a deterministic script against sealed-bid-auction v2 and tries to break its auction-funds-conserved invariant.
-How it was patched: No patch exists in the repo yet.
-Lesson: Read the trace: the numbers tell the story.
+What went wrong: This recorded walkthrough replays break-share-vault-v2-cross-vault-pull against share-vault v2 until the assets-backed invariant fails on-chain.
+How it was patched: Still an open threat against share-vault v2; remediation requires enforcing assets-backed across every entry point.
+Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
 
 ### How it happened
 
-- dave calls createAuction. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice calls commitBid. The meter reads 500 USDX against 0 USDX; everything still adds up.
-- bob calls commitBid. The meter reads 1,300 USDX against 0 USDX; everything still adds up.
-- carol calls commitBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- alice calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- bob calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- carol calls revealBid. The meter reads 1,600 USDX against 0 USDX; everything still adds up.
-- dave calls settle. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- mallory calls donate. The meter reads 500 USDX against 0 USDX; everything still adds up.
+- alice deposits 100 USDX. The meter reads 100 USDX against 0 USDX; everything still adds up.
+- share-vault deposits 50 USDX. The meter reads 50 USDX against 0 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
 
 ## Health table (final reading of each run)
 
@@ -718,34 +764,38 @@ Lesson: Read the trace: the numbers tell the story.
 | --- | --- | ---: | ---: | --- | --- |
 | share-vault-v1-baseline | before | 60 | 60 | USDX | holds |
 | share-vault-v1-baseline | after | 60 | 60 | USDX | holds |
-| break-amm-swap-v2 | before | 1000 | 0 | USDX | holds |
-| break-amm-swap-v2 | after | 1000 | 0 | USDX | holds |
-| break-bonding-curve-v1-reserve-overflow | before | 200000000000000 | 0 | USDX | holds |
-| break-bonding-curve-v1-reserve-overflow | after | 200000000000000 | 0 | USDX | holds |
-| break-bonding-curve-v2-shared-curve-token | before | 60 | 0 | USDX | holds |
-| break-bonding-curve-v2-shared-curve-token | after | 60 | 0 | USDX | holds |
+| break-amm-swap-v2 | before | 1000 | 2000 | USDX | FAILS |
+| break-amm-swap-v2 | after | 1000 | 1000 | USDX | holds |
+| break-bonding-curve-v1-reserve-overflow | before | 9112501687500032 | 9112501687500032 | USDX | FAILS |
+| break-bonding-curve-v1-reserve-overflow | after | 0 | 0 | USDX | holds |
+| break-bonding-curve-v2-shared-curve-token | before | 8 | 5 | CURVE | FAILS |
+| break-bonding-curve-v2-shared-curve-token | after | 5 | 5 | CURVE | holds |
 | break-defi-suite-v1 | before | 9007199254741088 | 9007199254741092 | USDX | FAILS |
 | break-defi-suite-v1 | after | 4503599627370496 | 4503599627370496 | USDX | holds |
 | break-flash-loan-router-v1 | before | 1000 | 2000 | USDX | FAILS |
 | break-flash-loan-router-v1 | after | 1000 | 1000 | USDX | holds |
-| break-governance-treasury-v2-self-deposit | before | 1000 | 0 | USDX | holds |
+| break-governance-treasury-v2-self-deposit | before | 1000 | 2000 | USDX | FAILS |
 | break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
 | break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
 | break-lending-pool-v2-self-supply | after | 1000 | 1000 | USDX | holds |
-| break-quadratic-grant-pool-v1-forced-donation | before | 1001 | 0 | USDX | holds |
-| break-quadratic-grant-pool-v1-forced-donation | after | 1001 | 0 | USDX | holds |
-| break-salary-stream-v1-force-feed | before | 2000 | 0 | USDX | holds |
-| break-salary-stream-v1-force-feed | after | 2000 | 0 | USDX | holds |
+| break-parametric-crop-insurance-v1-proto-underwriter | before | 1270 | 1370 | USDX | FAILS |
+| break-parametric-crop-insurance-v1-proto-underwriter | after | 1270 | 1270 | USDX | holds |
+| break-quadratic-grant-pool-v1-forced-donation | before | 1001 | 1000 | USDX | FAILS |
+| break-quadratic-grant-pool-v1-forced-donation | after | 1001 | 1000 | USDX | holds |
+| break-salary-stream-v1-force-feed | before | 2000 | 1000 | USDX | FAILS |
+| break-salary-stream-v1-force-feed | after | 2000 | 1000 | USDX | holds |
+| break-sealed-bid-auction-v1-below-reserve | before | 500 | 1000 | USDX | FAILS |
+| break-sealed-bid-auction-v1-below-reserve | after | 0 | 1000 | USDX | holds |
+| break-sealed-bid-auction-v2-force-feed | before | 2100 | 1600 | USDX | FAILS |
+| break-sealed-bid-auction-v2-force-feed | after | 2100 | 1600 | USDX | holds |
 | break-share-vault-v1 | before | 9007199254742256 | 9007199254742254 | vSHARE | FAILS |
 | break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
 | break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
-| break-amm-swap-v3-cross-pool-drain | before | 4500 | 0 | USDX | holds |
-| break-lending-pool-v3-oracle-pull | before | 9500 | 0 | USDX | holds |
-| break-parametric-crop-insurance-v1-proto-underwriter | before | 1370 | 0 | USDX | holds |
-| break-rental-deposit-escrow-v1-impersonation-drain | before | 0 | 0 | USDX | holds |
-| break-sealed-bid-auction-v1-below-reserve | before | 0 | 0 | USDX | holds |
-| break-sealed-bid-auction-v1-unsolicited-payment | before | 10 | 0 | USDX | holds |
-| break-sealed-bid-auction-v2-force-feed | before | 500 | 0 | USDX | holds |
+| break-amm-swap-v3-cross-pool-drain | before | 4500 | 5500 | USDX | FAILS |
+| break-lending-pool-v3-oracle-pull | before | 0 | 4000 | GOLDX | FAILS |
+| break-rental-deposit-escrow-v1-impersonation-drain | before | 0 | 1000 | USDX | FAILS |
+| break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |
+| break-share-vault-v2-cross-vault-pull | before | 50 | 0 | USDX | FAILS |

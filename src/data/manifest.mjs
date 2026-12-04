@@ -287,6 +287,23 @@ export const contracts = [
     }
   },
   {
+    "id": "twap-dca-vault",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "TWAP DCA Vault",
+      "summary": "Composable DCA router that parks unspent USDX in share-vault, prices slices against twap-oracle, and executes slippage-guarded swaps on amm-swap.",
+      "category": "defi-lego",
+      "dependsOn": [
+        "amm-swap",
+        "share-vault",
+        "twap-oracle"
+      ]
+    }
+  },
+  {
     "id": "twap-oracle",
     "versions": [
       "v2"
@@ -296,6 +313,21 @@ export const contracts = [
       "title": "TWAP Oracle",
       "summary": "Reports a time-weighted average price over AMM swap observations, timed by the engine clock.",
       "category": "oracle",
+      "dependsOn": [
+        "amm-swap"
+      ]
+    }
+  },
+  {
+    "id": "wargame-vault",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Wargame Vault",
+      "summary": "Live capture-the-vault target: an ownerless USDX prize shares one pool with player deposits, and whoever gets any of it out wins.",
+      "category": "wargame",
       "dependsOn": [
         "amm-swap"
       ]
@@ -405,6 +437,12 @@ export const exploits = [
     "contract": "share-vault",
     "version": "v1",
     "invariant": "shares-match-supply"
+  },
+  {
+    "id": "break-share-vault-v2-cross-vault-pull",
+    "contract": "share-vault",
+    "version": "v2",
+    "invariant": "assets-backed"
   },
   {
     "id": "break-time-suite-v1",

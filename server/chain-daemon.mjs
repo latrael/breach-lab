@@ -5,13 +5,19 @@
 // contracts from src/data/manifest.mjs on a persistent, gas-metered chain.
 //
 // Exports:
-//   createChainServer({ dataDir?, port?, gasLimit?, faucetAmount?, adminToken? })
+//   createChainServer({ dataDir?, port?, gasLimit?, faucetAmount?, adminToken?, keeperIntervalMs? })
 //     -> Promise<{ server, port, close, chain }>
 //
 // Persistence:
 //   Saves chain.snapshot() plus faucet claims, tx history, tx counts, and live
 //   breaches atomically to <dataDir>/chain-state.json (tmp + rename), restoring
 //   exact balances, storage, clock, events, and claims on restart.
+//
+// Live war game:
+//   The first boot opens wargame-vault with a 100,000 USDX prize. GET /rpc/wargame
+//   says whether it still stands; the sender of the transaction that first breaks
+//   the vault's 'prize-intact' invariant is recorded as its captor, for good.
+//   KEEPER_INTERVAL_MS (default 0, off) makes a keeper mine a block that often.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -29,6 +35,13 @@ const DEFAULT_GAS_LIMIT = 100000;
 const DEFAULT_FAUCET_AMOUNT = 5000;
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_BLOCK_HISTORY = 500;
+const MUSEUM_URL = 'https://breach-lab-museum.vercel.app/#live-chain';
+const WARGAME_VAULT = 'wargame-vault';
+const WARGAME_PRIZE = 100000;
+// Chain seconds per keeper tick. Fixed, not measured, so the clock depends only on
+// the number of ticks and never on how punctual the timer was.
+const KEEPER_TICK_SECONDS = 12;
+const MAX_INTERVAL_MS = 2 ** 31 - 1; // setInterval treats anything longer as 1 ms
 const AGENT_RE = /^[A-Za-z0-9_.-]{1,64}$/;
 const METHOD_RE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 
@@ -91,7 +104,10 @@ function sendJson(res, statusCode, body) {
 
 async function loadLatestContracts() {
   const loaded = new Map();
-  for (const entry of manifestContracts) {
+  // The war game needs its vault even while the generated manifest does not list it.
+  const listed = manifestContracts.some((entry) => entry.id === WARGAME_VAULT);
+  const entries = listed ? manifestContracts : [...manifestContracts, { id: WARGAME_VAULT, latest: 'v1' }];
+  for (const entry of entries) {
     const ver = entry.latest || entry.latestVersion || (Array.isArray(entry.versions) ? entry.versions[entry.versions.length - 1] : null);
     if (!ver) continue;
     const modPath = path.join(REPO_ROOT, 'src', 'contracts', entry.id, `${ver}.mjs`);
@@ -103,7 +119,7 @@ async function loadLatestContracts() {
       version: mod.version || ver,
       contract: mod.contract,
       invariants: Array.isArray(mod.invariants) ? mod.invariants : [],
-      meta: entry.meta || null,
+      meta: entry.meta || mod.meta || null,
     });
   }
   return loaded;
@@ -116,7 +132,8 @@ async function loadLatestContracts() {
  *   port?: number,
  *   gasLimit?: number,
  *   faucetAmount?: number,
- *   adminToken?: string
+ *   adminToken?: string,
+ *   keeperIntervalMs?: number
  * }} [opts]
  * @returns {Promise<{ server: http.Server, port: number, close: () => Promise<void>, chain: object }>}
  */
@@ -126,9 +143,13 @@ export async function createChainServer(opts = {}) {
   const gasLimit = opts.gasLimit !== undefined ? Number(opts.gasLimit) : DEFAULT_GAS_LIMIT;
   const faucetAmount = opts.faucetAmount !== undefined ? Number(opts.faucetAmount) : DEFAULT_FAUCET_AMOUNT;
   const adminToken = opts.adminToken ?? process.env.ADMIN_TOKEN ?? null;
+  const keeperIntervalMs = Number(opts.keeperIntervalMs ?? (process.env.KEEPER_INTERVAL_MS || 0));
 
   if (!Number.isSafeInteger(faucetAmount) || faucetAmount <= 0) {
     throw new RangeError('faucetAmount must be a positive safe integer');
+  }
+  if (!Number.isSafeInteger(keeperIntervalMs) || keeperIntervalMs < 0 || keeperIntervalMs > MAX_INTERVAL_MS) {
+    throw new RangeError(`keeperIntervalMs must be an integer from 0 (off) to ${MAX_INTERVAL_MS}`);
   }
 
   const stateFile = path.join(dataDir, 'chain-state.json');
@@ -157,6 +178,7 @@ export async function createChainServer(opts = {}) {
   const blocks = Array.isArray(persisted?.blocks) ? persisted.blocks : [];
   const breaches = Array.isArray(persisted?.breaches) ? persisted.breaches : [];
   const txCounts = persisted?.txCounts && typeof persisted.txCounts === 'object' ? { ...persisted.txCounts } : {};
+  const wargame = { capturedBy: null, captureBlock: null, keeperTicks: 0, ...persisted?.wargame };
 
   function persist() {
     writeJsonAtomic(stateFile, {
@@ -167,11 +189,22 @@ export async function createChainServer(opts = {}) {
       blocks: blocks.slice(-MAX_BLOCK_HISTORY),
       breaches,
       txCounts,
+      wargame,
     });
   }
 
+  // The vault's own storage says whether the prize was ever paid in. It is saved in
+  // the same snapshot as the money, so no restart can seed the vault twice or
+  // refill it after a capture.
+  const seedVault = chain.state.storage[WARGAME_VAULT]?.prize === undefined;
+  if (seedVault) {
+    chain.fund(WARGAME_VAULT, 'USDX', WARGAME_PRIZE);
+    const opened = chain.execute({ from: 'keeper', to: WARGAME_VAULT, method: 'open' });
+    if (!opened.ok) throw new Error(`failed to open ${WARGAME_VAULT}: ${opened.error}`);
+  }
+
   // Ensure initial clean state file exists on fresh boot.
-  if (!persisted) persist();
+  if (!persisted || seedVault) persist();
 
   const sseClients = new Set();
 
@@ -208,6 +241,44 @@ export async function createChainServer(opts = {}) {
     return out;
   }
 
+  function wargameStatus() {
+    return {
+      vault: WARGAME_VAULT,
+      poolUSDX: chain.balanceOf(WARGAME_VAULT, 'USDX'),
+      status: wargame.capturedBy === null ? 'active' : 'captured',
+      ...wargame,
+    };
+  }
+
+  // Called after every transaction, whatever its target: an attack may reach the
+  // vault through another contract. Only the first capture counts.
+  function detectCapture(from) {
+    if (wargame.capturedBy !== null) return false;
+    const prize = evaluateContractInvariants(WARGAME_VAULT).find((inv) => inv.name === 'prize-intact');
+    if (!prize || prize.ok) return false;
+    wargame.capturedBy = from;
+    wargame.captureBlock = chain.block;
+    return true;
+  }
+
+  function keeperTick() {
+    try {
+      const clk = chain.advance(KEEPER_TICK_SECONDS);
+      chain.execute({ from: 'keeper', to: WARGAME_VAULT, method: 'mark' });
+      // Nothing reads a keeper entry again, and an always-on daemon would pile up
+      // thousands a day. They stay out of `blocks` too, where they would push the
+      // players' transactions out of the history.
+      chain.trace.pop();
+      wargame.keeperTicks += 1;
+      persist();
+      broadcast('advance', clk);
+    } catch (err) {
+      // An error thrown in a timer would end the process, and any player can cause
+      // one by advancing the clock to its limit.
+      console.error(`keeper tick failed: ${err.message}`);
+    }
+  }
+
   function buildLeaderboard() {
     const contractIds = new Set(deployed.keys());
     const agentNames = new Set([
@@ -242,6 +313,16 @@ export async function createChainServer(opts = {}) {
         'access-control-allow-methods': 'GET, POST, OPTIONS',
         'access-control-allow-headers': 'content-type, x-admin-token',
       });
+      res.end();
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/') {
+      if (String(req.headers.accept).includes('application/json')) {
+        sendJson(res, 200, { ok: true, museum: MUSEUM_URL, block: chain.block, now: chain.now, wargame: wargameStatus() });
+        return;
+      }
+      res.writeHead(302, { location: MUSEUM_URL, 'cache-control': 'no-store' });
       res.end();
       return;
     }
@@ -289,6 +370,11 @@ export async function createChainServer(opts = {}) {
         now: chain.now,
         agents: buildLeaderboard(),
       });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/rpc/wargame') {
+      sendJson(res, 200, wargameStatus());
       return;
     }
 
@@ -369,6 +455,12 @@ export async function createChainServer(opts = {}) {
         sendJson(res, 400, { ok: false, error: 'from must be a valid account identifier' });
         return;
       }
+      // Senders are not authenticated. Without this, posing as the vault and paying its
+      // USDX into any other contract would win the game in one call.
+      if (from === WARGAME_VAULT) {
+        sendJson(res, 400, { ok: false, error: `${WARGAME_VAULT} cannot send transactions` });
+        return;
+      }
       if (!deployed.has(to)) {
         sendJson(res, 404, { ok: false, error: `unknown deployed contract '${to}'` });
         return;
@@ -441,9 +533,11 @@ export async function createChainServer(opts = {}) {
       blocks.push(blockEntry);
       if (blocks.length > MAX_BLOCK_HISTORY) blocks.shift();
 
+      const captured = detectCapture(from);
       persist();
       broadcast('tx', blockEntry);
       for (const b of newBreaches) broadcast('breach', b);
+      if (captured) broadcast('capture', wargameStatus());
 
       sendJson(res, 200, {
         ok: execRes.ok,
@@ -505,11 +599,14 @@ export async function createChainServer(opts = {}) {
     });
   });
 
+  const keeper = keeperIntervalMs > 0 ? setInterval(keeperTick, keeperIntervalMs) : null;
+
   const addr = server.address();
   const actualPort = typeof addr === 'object' && addr ? addr.port : port;
 
   const close = async () => {
     clearInterval(heartbeat);
+    clearInterval(keeper);
     for (const res of sseClients) {
       try {
         res.end();
