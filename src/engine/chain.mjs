@@ -78,6 +78,7 @@ export function createChain(opts = {}) {
   if (!isRecord(opts)) throw new TypeError('createChain options must be an object');
   const gasLimit = positiveSafeInt(opts.gasLimit, DEFAULT_GAS_LIMIT, 'gasLimit');
   const maxDepth = positiveSafeInt(opts.maxDepth, DEFAULT_MAX_DEPTH, 'maxDepth');
+  const strictOrigin = Boolean(opts.strictOrigin);
   const state = createState();
   const registry = createRegistry();
   // One entry per execute() call, appended in call order; see execute().
@@ -174,6 +175,7 @@ export function createChain(opts = {}) {
       block,
       storage: state.storage[self],
       balanceOf: (addr, token) => getBalance(state, addr, token),
+      isContract: (addr) => registry.contracts.has(addr),
       transfer(to, token, n) {
         charge(GAS.transfer);
         debit(state, self, token, n);
@@ -213,6 +215,10 @@ export function createChain(opts = {}) {
     events,
     gasLimit,
     maxDepth,
+    strictOrigin,
+    isContract(addr) {
+      return registry.contracts.has(addr);
+    },
 
     // Clock read-outs. Accessors so callers always see the live value.
     get now() {
@@ -258,6 +264,9 @@ export function createChain(opts = {}) {
       gasUsed = 0;
       try {
         if (!Array.isArray(args)) throw new TypeError('args must be an array');
+        if (strictOrigin && registry.contracts.has(from)) {
+          throw new Error(`contract address '${from}' cannot originate a top-level transaction`);
+        }
         const result = invoke(from, to, method, args, 0);
         const txEvents = pendingEvents.map((ev) => {
           const committed = { index: events.length, block: atBlock, now: atNow, ...ev };

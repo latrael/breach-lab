@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 23 contracts and 20 exploits: 15 patched, 5 still open.
+The museum holds 24 contracts and 22 exploits: 15 patched, 7 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -679,6 +679,21 @@ Lesson: Checking sender !== self protects one address from itself, not from an u
 - alice removes 5000 LP shares from the AMM. The meter reads 5,500 USDX against 5,500 USDX; everything still adds up.
 - amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 5,500 USDX — and right here the books break: the contract's reserves-backed rule no longer holds.
 
+## flash-loan-router v2 — reserves-cover-deposits walkthrough
+
+Incident: break-flash-loan-router-v2-captured-ctx-pull (exploit, open, severity critical).
+Replay of break-flash-loan-router-v2-captured-ctx-pull showing how flash-loan-router v2 violates reserves-cover-deposits.
+
+What went wrong: This recorded walkthrough replays break-flash-loan-router-v2-captured-ctx-pull against flash-loan-router v2 until the reserves-cover-deposits invariant fails on-chain.
+How it was patched: Still an open threat against flash-loan-router v2; remediation requires enforcing reserves-cover-deposits across every entry point.
+Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
+
+### How it happened
+
+- lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.
+
 ## The price oracle that stole the vault’s collateral while answering a quote
 
 Incident: break-lending-pool-v3-oracle-pull (exploit, open, severity critical).
@@ -758,6 +773,22 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 - alice deposits 100 USDX. The meter reads 100 USDX against 0 USDX; everything still adds up.
 - share-vault deposits 50 USDX. The meter reads 50 USDX against 0 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
 
+## twap-dca-vault v1 — parked-shares-backed walkthrough
+
+Incident: break-twap-dca-vault-v1-oracle-pull (exploit, open, severity critical).
+Replay of break-twap-dca-vault-v1-oracle-pull showing how twap-dca-vault v1 violates parked-shares-backed.
+
+What went wrong: This recorded walkthrough replays break-twap-dca-vault-v1-oracle-pull against twap-dca-vault v1 until the parked-shares-backed invariant fails on-chain.
+How it was patched: Still an open threat against twap-dca-vault v1; remediation requires enforcing parked-shares-backed across every entry point.
+Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
+
+### How it happened
+
+- lp adds 200000 USDX and 200000 GOLDX as liquidity. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- admin configures share-vault. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- keeper calls executeSlice. The meter reads 4 invariants against 5 invariants — and right here the books break: the contract's parked-shares-backed rule no longer holds.
+
 ## Health table (final reading of each run)
 
 | incident | run | actual | accounted | unit | invariant |
@@ -795,7 +826,9 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
 | break-amm-swap-v3-cross-pool-drain | before | 4500 | 5500 | USDX | FAILS |
+| break-flash-loan-router-v2-captured-ctx-pull | before | 0 | 1000 | USDX | FAILS |
 | break-lending-pool-v3-oracle-pull | before | 0 | 4000 | GOLDX | FAILS |
 | break-rental-deposit-escrow-v1-impersonation-drain | before | 0 | 1000 | USDX | FAILS |
 | break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |
 | break-share-vault-v2-cross-vault-pull | before | 50 | 0 | USDX | FAILS |
+| break-twap-dca-vault-v1-oracle-pull | before | 4 | 5 | invariants | FAILS |

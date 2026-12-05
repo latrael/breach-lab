@@ -15216,6 +15216,238 @@
       }
     },
     {
+      "id": "break-flash-loan-router-v2-captured-ctx-pull",
+      "kind": "exploit",
+      "status": "open",
+      "title": "flash-loan-router v2 — reserves-cover-deposits walkthrough",
+      "headline": "Deterministic walkthrough of break-flash-loan-router-v2-captured-ctx-pull against flash-loan-router v2.",
+      "tldr": "Replay of break-flash-loan-router-v2-captured-ctx-pull showing how flash-loan-router v2 violates reserves-cover-deposits.",
+      "summary": "Deterministic walkthrough of break-flash-loan-router-v2-captured-ctx-pull demonstrating how flash-loan-router v2 fails reserves-cover-deposits.",
+      "whatWentWrong": "This recorded walkthrough replays break-flash-loan-router-v2-captured-ctx-pull against flash-loan-router v2 until the reserves-cover-deposits invariant fails on-chain.",
+      "rootCause": "A state transition in flash-loan-router v2 violates the reserves-cover-deposits invariant.",
+      "howPatched": "Still an open threat against flash-loan-router v2; remediation requires enforcing reserves-cover-deposits across every entry point.",
+      "fixSummary": "Open threat awaiting a hardened flash-loan-router release.",
+      "severity": "critical",
+      "lesson": "Verify every accounting invariant after each state transition, not only on happy-path flows.",
+      "stepNotes": [
+        "Replay the transaction trace to inspect how balances and storage diverge."
+      ],
+      "before": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "lp",
+            "to": "flash-loan-router",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "flash-loan-router",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "lp",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lp",
+                "to": "flash-loan-router",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "flash-loan-router",
+            "method": "flashLoan",
+            "args": [
+              "receiver",
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 30,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "flash-loan-router",
+                "method": "flashLoan",
+                "args": [
+                  "receiver",
+                  1000
+                ],
+                "diff": []
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "flash-loan-router",
+                "to": "receiver",
+                "method": "onFlashLoan",
+                "args": [
+                  1000,
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "receiver",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "receiver",
+            "method": "drain",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "flash-loan-router",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "receiver",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "receiver",
+                "method": "drain",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "receiver",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "lp",
+            "action": "lp deposits 1000 USDX",
+            "caption": "lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice takes a 1000 USDX flash loan through receiver",
+            "caption": "alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls drain",
+            "caption": "alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.",
+            "invariantHeld": false,
+            "actual": 0,
+            "accounted": 1000,
+            "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
       "id": "break-governance-treasury-v2-self-deposit",
       "kind": "exploit",
       "status": "patched",
@@ -23207,12 +23439,585 @@
           }
         ]
       }
+    },
+    {
+      "id": "break-twap-dca-vault-v1-oracle-pull",
+      "kind": "exploit",
+      "status": "open",
+      "title": "twap-dca-vault v1 — parked-shares-backed walkthrough",
+      "headline": "Deterministic walkthrough of break-twap-dca-vault-v1-oracle-pull against twap-dca-vault v1.",
+      "tldr": "Replay of break-twap-dca-vault-v1-oracle-pull showing how twap-dca-vault v1 violates parked-shares-backed.",
+      "summary": "Deterministic walkthrough of break-twap-dca-vault-v1-oracle-pull demonstrating how twap-dca-vault v1 fails parked-shares-backed.",
+      "whatWentWrong": "This recorded walkthrough replays break-twap-dca-vault-v1-oracle-pull against twap-dca-vault v1 until the parked-shares-backed invariant fails on-chain.",
+      "rootCause": "A state transition in twap-dca-vault v1 violates the parked-shares-backed invariant.",
+      "howPatched": "Still an open threat against twap-dca-vault v1; remediation requires enforcing parked-shares-backed across every entry point.",
+      "fixSummary": "Open threat awaiting a hardened twap-dca-vault release.",
+      "severity": "critical",
+      "lesson": "Verify every accounting invariant after each state transition, not only on happy-path flows.",
+      "stepNotes": [
+        "Replay the transaction trace to inspect how balances and storage diverge."
+      ],
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "lp",
+            "to": "amm-swap",
+            "method": "addLiquidity",
+            "args": [
+              200000,
+              200000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 200000,
+                "delta": 200000
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 0,
+                "after": 200000,
+                "delta": 200000
+              },
+              {
+                "address": "lp",
+                "token": "GOLDX",
+                "before": 200000,
+                "after": 0,
+                "delta": -200000
+              },
+              {
+                "address": "lp",
+                "token": "USDX",
+                "before": 200000,
+                "after": 0,
+                "delta": -200000
+              },
+              {
+                "address": "lp",
+                "token": "aLP:amm-swap",
+                "before": 0,
+                "after": 200000,
+                "delta": 200000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lp",
+                "to": "amm-swap",
+                "method": "addLiquidity",
+                "args": [
+                  200000,
+                  200000
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 200000,
+                    "delta": 200000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 200000,
+                    "delta": 200000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "GOLDX",
+                    "before": 200000,
+                    "after": 0,
+                    "delta": -200000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "USDX",
+                    "before": 200000,
+                    "after": 0,
+                    "delta": -200000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "aLP:amm-swap",
+                    "before": 0,
+                    "after": 200000,
+                    "delta": 200000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "admin",
+            "to": "twap-dca-vault",
+            "method": "configure",
+            "args": [
+              "share-vault",
+              "amm-swap",
+              "draining-oracle"
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "admin",
+                "to": "twap-dca-vault",
+                "method": "configure",
+                "args": [
+                  "share-vault",
+                  "amm-swap",
+                  "draining-oracle"
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 0,
+                "block": 0,
+                "now": 0,
+                "address": "twap-dca-vault",
+                "name": "Configured",
+                "data": {
+                  "vaultAddr": "share-vault",
+                  "ammAddr": "amm-swap",
+                  "oracleAddr": "draining-oracle"
+                }
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "twap-dca-vault",
+            "method": "openPlan",
+            "args": [
+              6000,
+              2000,
+              30,
+              500
+            ],
+            "ok": true,
+            "gasUsed": 39,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 6000,
+                "after": 0,
+                "delta": -6000
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 0,
+                "after": 6000,
+                "delta": 6000
+              },
+              {
+                "address": "twap-dca-vault",
+                "token": "vSHARE:share-vault",
+                "before": 0,
+                "after": 6000,
+                "delta": 6000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "twap-dca-vault",
+                "method": "openPlan",
+                "args": [
+                  6000,
+                  2000,
+                  30,
+                  500
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 6000,
+                    "after": 0,
+                    "delta": -6000
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "twap-dca-vault",
+                "to": "share-vault",
+                "method": "deposit",
+                "args": [
+                  6000
+                ],
+                "diff": [
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "USDX",
+                    "before": 6000,
+                    "after": 0,
+                    "delta": -6000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 1,
+                "block": 0,
+                "now": 0,
+                "address": "twap-dca-vault",
+                "name": "PlanOpened",
+                "data": {
+                  "planId": 1,
+                  "owner": "alice",
+                  "budgetUsdx": 6000,
+                  "shares": 6000
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "keeper",
+            "to": "twap-dca-vault",
+            "method": "executeSlice",
+            "args": [
+              1
+            ],
+            "ok": true,
+            "gasUsed": 75,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 1974,
+                "delta": 1974
+              },
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 200000,
+                "after": 198026,
+                "delta": -1974
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 200000,
+                "after": 202000,
+                "delta": 2000
+              },
+              {
+                "address": "draining-oracle",
+                "token": "vSHARE:share-vault",
+                "before": 0,
+                "after": 4000,
+                "delta": 4000
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 6000,
+                "after": 4000,
+                "delta": -2000
+              },
+              {
+                "address": "twap-dca-vault",
+                "token": "vSHARE:share-vault",
+                "before": 6000,
+                "after": 0,
+                "delta": -6000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "keeper",
+                "to": "twap-dca-vault",
+                "method": "executeSlice",
+                "args": [
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 1974,
+                    "delta": 1974
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 200000,
+                    "after": 198026,
+                    "delta": -1974
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 200000,
+                    "after": 202000,
+                    "delta": 2000
+                  },
+                  {
+                    "address": "draining-oracle",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 4000,
+                    "delta": 4000
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 6000,
+                    "after": 4000,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 6000,
+                    "after": 0,
+                    "delta": -6000
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "twap-dca-vault",
+                "to": "draining-oracle",
+                "method": "price",
+                "args": [],
+                "diff": [
+                  {
+                    "address": "draining-oracle",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 4000,
+                    "delta": 4000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 6000,
+                    "after": 2000,
+                    "delta": -4000
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "twap-dca-vault",
+                "to": "share-vault",
+                "method": "redeem",
+                "args": [
+                  2000
+                ],
+                "diff": [
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 6000,
+                    "after": 4000,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 2000,
+                    "delta": 2000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 2000,
+                    "after": 0,
+                    "delta": -2000
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "twap-dca-vault",
+                "to": "amm-swap",
+                "method": "swap",
+                "args": [
+                  "USDX",
+                  2000,
+                  1900
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 200000,
+                    "after": 198026,
+                    "delta": -1974
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 200000,
+                    "after": 202000,
+                    "delta": 2000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 1974,
+                    "delta": 1974
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "USDX",
+                    "before": 2000,
+                    "after": 0,
+                    "delta": -2000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 2,
+                "block": 0,
+                "now": 0,
+                "address": "twap-dca-vault",
+                "name": "SliceExecuted",
+                "data": {
+                  "planId": 1,
+                  "sharesToRedeem": 2000,
+                  "usdxOut": 2000,
+                  "goldxOut": 1974,
+                  "twapPrice": 1000000
+                }
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "lp",
+            "action": "lp adds 200000 USDX and 200000 GOLDX as liquidity",
+            "caption": "lp adds 200000 USDX and 200000 GOLDX as liquidity. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          },
+          {
+            "index": 1,
+            "actor": "admin",
+            "action": "admin configures share-vault",
+            "caption": "admin configures share-vault. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls openPlan",
+            "caption": "alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          },
+          {
+            "index": 3,
+            "actor": "keeper",
+            "action": "keeper calls executeSlice",
+            "caption": "keeper calls executeSlice. The meter reads 4 invariants against 5 invariants — and right here the books break: the contract's parked-shares-backed rule no longer holds.",
+            "invariantHeld": false,
+            "actual": 4,
+            "accounted": 5,
+            "unit": "invariants"
+          }
+        ]
+      }
     }
   ],
   "summaryStats": {
-    "contracts": 23,
-    "exploits": 20,
+    "contracts": 24,
+    "exploits": 22,
     "patched": 15,
-    "open": 5
+    "open": 7
   }
 }

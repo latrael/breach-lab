@@ -332,6 +332,22 @@ export const contracts = [
         "amm-swap"
       ]
     }
+  },
+  {
+    "id": "workmanship-warranty",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Workmanship Warranty",
+      "summary": "Escrow for building work: the price is paid on acceptance and the warranty money flows by the second, stops when a defect is reported and goes on after the repair.",
+      "category": "escrow",
+      "dependsOn": [
+        "amm-swap",
+        "salary-stream"
+      ]
+    }
   }
 ];
 
@@ -370,6 +386,12 @@ export const exploits = [
     "id": "break-flash-loan-router-v1",
     "contract": "flash-loan-router",
     "version": "v1",
+    "invariant": "reserves-cover-deposits"
+  },
+  {
+    "id": "break-flash-loan-router-v2-captured-ctx-pull",
+    "contract": "flash-loan-router",
+    "version": "v2",
     "invariant": "reserves-cover-deposits"
   },
   {
@@ -455,6 +477,12 @@ export const exploits = [
     "contract": "timelock-vault",
     "version": "v2",
     "invariant": "queued-within-deposits"
+  },
+  {
+    "id": "break-twap-dca-vault-v1-oracle-pull",
+    "contract": "twap-dca-vault",
+    "version": "v1",
+    "invariant": "parked-shares-backed"
   }
 ];
 

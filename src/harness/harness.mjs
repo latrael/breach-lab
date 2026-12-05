@@ -30,7 +30,7 @@ function isAdvanceStep(tx) {
  * block, so time-dependent exploits replay identically every run.
  */
 function replay(exploit, target, address) {
-  const chain = createChain();
+  const chain = createChain(target?.strictOrigin ? { strictOrigin: true } : {});
   chain.deploy(address, target.contract);
   if (typeof exploit.setup === 'function') exploit.setup(chain, address);
   for (const tx of exploit.txs ?? []) {
