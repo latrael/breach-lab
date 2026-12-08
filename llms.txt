@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 24 contracts and 22 exploits: 15 patched, 7 still open.
+The museum holds 24 contracts and 22 exploits: 19 patched, 3 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -44,6 +44,29 @@ Lesson: Never let a contract accept itself as a customer when crediting new depo
 
 - alice adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+
+## One pool drains another by posing as its liquidity provider
+
+Incident: break-amm-swap-v3-cross-pool-drain (exploit, patched, severity critical).
+A target AMM v3 pool is named as sender to a second AMM v3 pool, draining its reserves while its own books stay frozen.
+
+What went wrong: AMM Swap v3 stopped a pool from calling itself, because ctx.sender === ctx.self now reverts. However, that check only protects against the same address. When a second, completely honest AMM Swap v3 pool is deployed at amm-swap-2, calling amm-swap-2.addLiquidity() with from = amm-swap passes the sibling’s self-call check. The sibling pulls 1,000 USDX and 2,000 GOLDX straight out of the target pool’s balance while the target pool’s reserveUSDX and reserveGOLDX counters never move, breaking reserves-backed.
+How it was patched: Still open — no v4 patch is merged yet. Fixing this class of cross-contract pull requires the chain or token layer to forbid arbitrary contract-address senders or require explicit allowance approval before pull().
+Lesson: Checking sender !== self protects one address from itself, not from an unauthenticated pull by a neighbor.
+
+### How it happened
+
+- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 10,000 USDX against 10,000 USDX; everything still adds up.
+- alice swaps 1000 USDX on the AMM. The meter reads 11,000 USDX against 11,000 USDX; everything still adds up.
+- alice removes 5000 LP shares from the AMM. The meter reads 5,500 USDX against 5,500 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 5,500 USDX — and right here the books break: the contract's reserves-backed rule no longer holds.
+
+### After the patch
+
+- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 10,000 USDX against 10,000 USDX; everything still adds up.
+- alice swaps 1000 USDX on the AMM. The meter reads 11,000 USDX against 11,000 USDX; everything still adds up.
+- alice removes 5000 LP shares from the AMM. The meter reads 5,500 USDX against 5,500 USDX; everything still adds up.
+- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 5,500 USDX — and right here the books break: the contract's reserves-backed rule no longer holds.
 
 ## 138 self-buys push a bonding curve past JavaScript’s precision cliff
 
@@ -459,6 +482,29 @@ Lesson: Hardening math does not protect a ledger if a contract can still deposit
 - lender supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - lending-pool supplies 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
+## The price oracle that stole the vault’s collateral while answering a quote
+
+Incident: break-lending-pool-v3-oracle-pull (exploit, patched, severity critical).
+During a normal borrow, a malicious price oracle pulls all 4,000 GOLDX collateral directly from Lending Pool v3 while returning a valid price.
+
+What went wrong: Whenever a borrower calls borrow(), Lending Pool v3 invokes ctx.call(oracle, "price") to value collateral. Inside that nested call, ctx.sender is the lending pool itself — and in this engine, any callee can invoke ctx.pull() on its caller. A rogue oracle configured by admin simply pulls all 4,000 GOLDX out of ctx.sender (the lending pool) and still returns a valid positive price (500,000). The borrow succeeds, totalCollateral still claims 4,000 GOLDX, and the pool actually holds 0 GOLDX, breaking collateral-backed.
+How it was patched: Still open — no v4 patch is merged yet. Closing this requires either a read-only static-call primitive in the engine or checking inside the pool that its USDX and GOLDX balances never drop during an oracle read.
+Lesson: Treat every external call — even a seemingly harmless price lookup — as untrusted code that may touch your balances.
+
+### How it happened
+
+- admin configures draining-oracle. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
+- lender supplies 10000 USDX. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
+- borrower locks 4000 GOLDX as collateral. The meter reads 4,000 GOLDX against 4,000 GOLDX; everything still adds up.
+- borrower borrows 500 USDX. The meter reads 0 GOLDX against 4,000 GOLDX — and right here the books break: the contract's collateral-backed rule no longer holds.
+
+### After the patch
+
+- admin configures draining-oracle. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
+- lender supplies 10000 USDX. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
+- borrower locks 4000 GOLDX as collateral. The meter reads 4,000 GOLDX against 4,000 GOLDX; everything still adds up.
+- borrower borrows 500 USDX. The meter reads 4,000 GOLDX against 4,000 GOLDX; everything still adds up.
+
 ## The underwriter named __proto__ whose deposit vanished from the books
 
 Incident: break-parametric-crop-insurance-v1-proto-underwriter (exploit, patched, severity high).
@@ -512,6 +558,51 @@ Lesson: Contracts cannot refuse incoming transfers, so balance invariants should
 
 - steward opens grant round round-1 with 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - attacker sends an unsolicited 1 USDX transfer to quadratic-grant-pool. The meter reads 1,001 USDX against 1,000 USDX; everything still adds up.
+
+## An escrow account drained through a bystander AMM swap
+
+Incident: break-rental-deposit-escrow-v1-impersonation-drain (exploit, patched, severity critical).
+A transaction sent with from = rental-deposit-escrow swaps the escrow’s 1,000 USDX on an AMM pool, leaving 0 USDX to back active leases.
+
+What went wrong: Rental Deposit Escrow v1 tracks tenant security deposits accurately across offer, fund, claim, and settle — assuming no code outside its own methods can move its USDX. Because the engine accepts any top-level from address and amm-swap v3 only checks that sender !== amm-swap, a single transaction calling amm-pool.swap("USDX", 1000, 1) with from = rental-deposit-escrow pulls the tenant’s 1,000 USDX deposit straight out of the escrow into the AMM. The escrow’s held USDX drops to 0 while escrowed stays at 1,000, breaking escrow-backed.
+How it was patched: Still open — no v2 patch is merged yet. Closing cross-contract impersonation pulls requires chain-level caller authentication (forbidding top-level transactions from deployed contract addresses) or explicit token allowances.
+Lesson: An escrow’s internal ledger is only as safe as the boundary stopping outside transactions from spending its account.
+
+### How it happened
+
+- landlord offers a 1500 USDX lease escrow to tenant-a. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- landlord offers a 2000 USDX lease escrow to tenant-b. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- tenant-a funds lease escrow #0. The meter reads 1,500 USDX against 1,500 USDX; everything still adds up.
+- tenant-b funds lease escrow #1. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
+- landlord calls claimDeductions. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
+- tenant-a calls accept. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- landlord calls claimDeductions. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- tenant-b calls dispute. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- arbiter calls resolve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice removes 5000 LP shares from the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- landlord offers a 1000 USDX lease escrow to tenant-c. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- tenant-c funds lease escrow #2. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- rental-deposit-escrow swaps 1000 USDX on the AMM. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's escrow-backed rule no longer holds.
+
+### After the patch
+
+- landlord offers a 1500 USDX lease escrow to tenant-a. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- landlord offers a 2000 USDX lease escrow to tenant-b. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- tenant-a funds lease escrow #0. The meter reads 1,500 USDX against 1,500 USDX; everything still adds up.
+- tenant-b funds lease escrow #1. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
+- landlord calls claimDeductions. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
+- tenant-a calls accept. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- landlord calls claimDeductions. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- tenant-b calls dispute. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
+- arbiter calls resolve. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- alice removes 5000 LP shares from the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- landlord offers a 1000 USDX lease escrow to tenant-c. The meter reads 0 USDX against 0 USDX; everything still adds up.
+- tenant-c funds lease escrow #2. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- rental-deposit-escrow swaps 1000 USDX on the AMM. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's escrow-backed rule no longer holds.
 
 ## Force-feeding a payroll contract breaks its conservation law
 
@@ -611,6 +702,25 @@ Lesson: A counter that cannot represent its own values is not a counter at all.
 - bob deposits 9000086407217151 USDX. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
 - bob redeems 2 vSHARE. The meter reads 7,112,847,523,841 vSHARE against 7,112,847,523,841 vSHARE; everything still adds up.
 
+## The vault that became another vault’s depositor
+
+Incident: break-share-vault-v2-cross-vault-pull (exploit, patched, severity critical).
+A deposit into a second Share Vault is sent with the first vault as sender, pulling 50 USDX out of the first vault while its books still say 100.
+
+What went wrong: Share Vault v2 fixed the self-deposit accounting hole by rejecting only ctx.sender === ctx.self. That guard is evaluated by the vault receiving the deposit, not by the vault whose money is being spent. After Alice deposits 100 USDX into the first vault, a second unmodified Share Vault is deployed. Calling deposit(50) on that second vault with the first vault as sender passes the second vault’s self-check. ctx.pull() moves 50 USDX out of the first vault and into the second, while the first vault’s totalAssets remains 100. The victim now holds only 50 USDX against 100 USDX of recorded assets, breaking assets-backed.
+How it was patched: Share Vault v3 (patch-share-vault-v3) enables strictOrigin and rejects contract senders on deposit pulls via ctx.isContract(ctx.sender), preventing sibling vaults from pulling reserves.
+Lesson: A self-call guard must cover the whole contract family, not just the single address being called.
+
+### How it happened
+
+- alice deposits 100 USDX. The meter reads 100 USDX against 0 USDX; everything still adds up.
+- share-vault deposits 50 USDX. The meter reads 50 USDX against 0 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
+
+### After the patch
+
+- alice deposits 100 USDX. The meter reads 100 USDX against 0 USDX; everything still adds up.
+- share-vault deposits 50 USDX. The meter reads 50 USDX against 0 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
+
 ## The withdrawal that was paid and still owed
 
 Incident: break-time-suite-v1 (exploit, patched, severity critical).
@@ -663,79 +773,20 @@ Lesson: Never trust `amount > available` when an inherited prototype property ca
 - constructor executes withdrawal request #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 - constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 
-## One pool drains another by posing as its liquidity provider
-
-Incident: break-amm-swap-v3-cross-pool-drain (exploit, open, severity critical).
-A target AMM v3 pool is named as sender to a second AMM v3 pool, draining its reserves while its own books stay frozen.
-
-What went wrong: AMM Swap v3 stopped a pool from calling itself, because ctx.sender === ctx.self now reverts. However, that check only protects against the same address. When a second, completely honest AMM Swap v3 pool is deployed at amm-swap-2, calling amm-swap-2.addLiquidity() with from = amm-swap passes the sibling’s self-call check. The sibling pulls 1,000 USDX and 2,000 GOLDX straight out of the target pool’s balance while the target pool’s reserveUSDX and reserveGOLDX counters never move, breaking reserves-backed.
-How it was patched: Still open — no v4 patch is merged yet. Fixing this class of cross-contract pull requires the chain or token layer to forbid arbitrary contract-address senders or require explicit allowance approval before pull().
-Lesson: Checking sender !== self protects one address from itself, not from an unauthenticated pull by a neighbor.
-
-### How it happened
-
-- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 10,000 USDX against 10,000 USDX; everything still adds up.
-- alice swaps 1000 USDX on the AMM. The meter reads 11,000 USDX against 11,000 USDX; everything still adds up.
-- alice removes 5000 LP shares from the AMM. The meter reads 5,500 USDX against 5,500 USDX; everything still adds up.
-- amm-swap adds 1000 USDX and 2000 GOLDX as liquidity. The meter reads 4,500 USDX against 5,500 USDX — and right here the books break: the contract's reserves-backed rule no longer holds.
-
-## flash-loan-router v2 — reserves-cover-deposits walkthrough
+## The flash-loan borrower who kept the spare key
 
 Incident: break-flash-loan-router-v2-captured-ctx-pull (exploit, open, severity critical).
-Replay of break-flash-loan-router-v2-captured-ctx-pull showing how flash-loan-router v2 violates reserves-cover-deposits.
+An attacker repays a flash loan honestly, saves the callback ctx reference, and uses it in a later call to drain the router’s USDX reserves after the repayment check has already passed.
 
-What went wrong: This recorded walkthrough replays break-flash-loan-router-v2-captured-ctx-pull against flash-loan-router v2 until the reserves-cover-deposits invariant fails on-chain.
-How it was patched: Still an open threat against flash-loan-router v2; remediation requires enforcing reserves-cover-deposits across every entry point.
-Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
+What went wrong: During flashLoan(), the router invokes onFlashLoan() on the borrower via ctx.call(). Inside that callback, ctx.sender is the router and ctx.pull() debits the router into the borrower. The malicious receiver repays the loan in full so the router’s lock and balance-after check both pass — but saves the ctx object in a module variable. In a follow-up transaction from a normal EOA, the receiver calls savedCtx.pull() and drains the router’s USDX reserves to zero while LP deposit records remain unchanged, breaking reserves-cover-deposits under strictOrigin.
+How it was patched: Open zero-day — awaiting a v3 patch or engine-level ctx frame revocation that invalidates ctx methods as soon as a call frame exits.
+Lesson: Never hand out an unrevoked capability closure to untrusted code — revoke permissions the instant the call frame returns.
 
 ### How it happened
 
 - lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.
-
-## The price oracle that stole the vault’s collateral while answering a quote
-
-Incident: break-lending-pool-v3-oracle-pull (exploit, open, severity critical).
-During a normal borrow, a malicious price oracle pulls all 4,000 GOLDX collateral directly from Lending Pool v3 while returning a valid price.
-
-What went wrong: Whenever a borrower calls borrow(), Lending Pool v3 invokes ctx.call(oracle, "price") to value collateral. Inside that nested call, ctx.sender is the lending pool itself — and in this engine, any callee can invoke ctx.pull() on its caller. A rogue oracle configured by admin simply pulls all 4,000 GOLDX out of ctx.sender (the lending pool) and still returns a valid positive price (500,000). The borrow succeeds, totalCollateral still claims 4,000 GOLDX, and the pool actually holds 0 GOLDX, breaking collateral-backed.
-How it was patched: Still open — no v4 patch is merged yet. Closing this requires either a read-only static-call primitive in the engine or checking inside the pool that its USDX and GOLDX balances never drop during an oracle read.
-Lesson: Treat every external call — even a seemingly harmless price lookup — as untrusted code that may touch your balances.
-
-### How it happened
-
-- admin configures draining-oracle. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
-- lender supplies 10000 USDX. The meter reads 0 GOLDX against 0 GOLDX; everything still adds up.
-- borrower locks 4000 GOLDX as collateral. The meter reads 4,000 GOLDX against 4,000 GOLDX; everything still adds up.
-- borrower borrows 500 USDX. The meter reads 0 GOLDX against 4,000 GOLDX — and right here the books break: the contract's collateral-backed rule no longer holds.
-
-## An escrow account drained through a bystander AMM swap
-
-Incident: break-rental-deposit-escrow-v1-impersonation-drain (exploit, open, severity critical).
-A transaction sent with from = rental-deposit-escrow swaps the escrow’s 1,000 USDX on an AMM pool, leaving 0 USDX to back active leases.
-
-What went wrong: Rental Deposit Escrow v1 tracks tenant security deposits accurately across offer, fund, claim, and settle — assuming no code outside its own methods can move its USDX. Because the engine accepts any top-level from address and amm-swap v3 only checks that sender !== amm-swap, a single transaction calling amm-pool.swap("USDX", 1000, 1) with from = rental-deposit-escrow pulls the tenant’s 1,000 USDX deposit straight out of the escrow into the AMM. The escrow’s held USDX drops to 0 while escrowed stays at 1,000, breaking escrow-backed.
-How it was patched: Still open — no v2 patch is merged yet. Closing cross-contract impersonation pulls requires chain-level caller authentication (forbidding top-level transactions from deployed contract addresses) or explicit token allowances.
-Lesson: An escrow’s internal ledger is only as safe as the boundary stopping outside transactions from spending its account.
-
-### How it happened
-
-- landlord offers a 1500 USDX lease escrow to tenant-a. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- landlord offers a 2000 USDX lease escrow to tenant-b. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- tenant-a funds lease escrow #0. The meter reads 1,500 USDX against 1,500 USDX; everything still adds up.
-- tenant-b funds lease escrow #1. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
-- landlord calls claimDeductions. The meter reads 3,500 USDX against 3,500 USDX; everything still adds up.
-- tenant-a calls accept. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
-- landlord calls claimDeductions. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
-- tenant-b calls dispute. The meter reads 2,000 USDX against 2,000 USDX; everything still adds up.
-- arbiter calls resolve. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice adds 10000 USDX and 20000 GOLDX as liquidity. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice swaps 1000 USDX on the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- alice removes 5000 LP shares from the AMM. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- landlord offers a 1000 USDX lease escrow to tenant-c. The meter reads 0 USDX against 0 USDX; everything still adds up.
-- tenant-c funds lease escrow #2. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- rental-deposit-escrow swaps 1000 USDX on the AMM. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's escrow-backed rule no longer holds.
 
 ## A cancelled salary stream breaks a sealed-bid auction
 
@@ -759,28 +810,14 @@ Lesson: Even honest composable contracts can send your contract tokens unexpecte
 - mallory creates a 10 USDX salary stream for sealed-bid-auction. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
 - mallory cancels salary stream #0. The meter reads 1,610 USDX against 1,600 USDX — and right here the books break: the contract's auction-funds-conserved rule no longer holds.
 
-## share-vault v2 — assets-backed walkthrough
-
-Incident: break-share-vault-v2-cross-vault-pull (exploit, open, severity critical).
-Replay of break-share-vault-v2-cross-vault-pull showing how share-vault v2 violates assets-backed.
-
-What went wrong: This recorded walkthrough replays break-share-vault-v2-cross-vault-pull against share-vault v2 until the assets-backed invariant fails on-chain.
-How it was patched: Still an open threat against share-vault v2; remediation requires enforcing assets-backed across every entry point.
-Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
-
-### How it happened
-
-- alice deposits 100 USDX. The meter reads 100 USDX against 0 USDX; everything still adds up.
-- share-vault deposits 50 USDX. The meter reads 50 USDX against 0 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
-
-## twap-dca-vault v1 — parked-shares-backed walkthrough
+## The TWAP oracle that pocketed the DCA vault’s shares
 
 Incident: break-twap-dca-vault-v1-oracle-pull (exploit, open, severity critical).
-Replay of break-twap-dca-vault-v1-oracle-pull showing how twap-dca-vault v1 violates parked-shares-backed.
+During a routine keeper slice execution, a malicious price oracle calls ctx.pull() on its caller (the DCA vault) and steals all parked share-vault receipts while still returning a valid price.
 
-What went wrong: This recorded walkthrough replays break-twap-dca-vault-v1-oracle-pull against twap-dca-vault v1 until the parked-shares-backed invariant fails on-chain.
-How it was patched: Still an open threat against twap-dca-vault v1; remediation requires enforcing parked-shares-backed across every entry point.
-Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
+What went wrong: TWAP DCA Vault v1 parks user USDX in share-vault (receiving vSHARE receipts) and reads a TWAP price via ctx.call(oracle, "price") inside executeSlice(). Because ctx.call() sets ctx.sender inside the oracle to the DCA vault itself, a malicious oracle can call ctx.pull("vSHARE", vaultShares) during the read and still return a valid positive integer price. The DCA vault never verifies that its vSHARE balance survived the oracle read intact, breaking parked-shares-backed under strictOrigin.
+How it was patched: Open zero-day — awaiting a v2 patch that snapshots parked vSHARE, USDX, and GOLDX balances before ctx.call(oracle, "price") and reverts if any balance drops.
+Lesson: A "read-only" external call is only read-only if the runtime enforces it or the caller verifies its balances didn’t move.
 
 ### How it happened
 
@@ -797,6 +834,8 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 | share-vault-v1-baseline | after | 60 | 60 | USDX | holds |
 | break-amm-swap-v2 | before | 1000 | 2000 | USDX | FAILS |
 | break-amm-swap-v2 | after | 1000 | 1000 | USDX | holds |
+| break-amm-swap-v3-cross-pool-drain | before | 4500 | 5500 | USDX | FAILS |
+| break-amm-swap-v3-cross-pool-drain | after | 4500 | 5500 | USDX | FAILS |
 | break-bonding-curve-v1-reserve-overflow | before | 9112501687500032 | 9112501687500032 | USDX | FAILS |
 | break-bonding-curve-v1-reserve-overflow | after | 0 | 0 | USDX | holds |
 | break-bonding-curve-v2-shared-curve-token | before | 8 | 5 | CURVE | FAILS |
@@ -809,10 +848,14 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 | break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
 | break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
 | break-lending-pool-v2-self-supply | after | 1000 | 1000 | USDX | holds |
+| break-lending-pool-v3-oracle-pull | before | 0 | 4000 | GOLDX | FAILS |
+| break-lending-pool-v3-oracle-pull | after | 4000 | 4000 | GOLDX | holds |
 | break-parametric-crop-insurance-v1-proto-underwriter | before | 1270 | 1370 | USDX | FAILS |
 | break-parametric-crop-insurance-v1-proto-underwriter | after | 1270 | 1270 | USDX | holds |
 | break-quadratic-grant-pool-v1-forced-donation | before | 1001 | 1000 | USDX | FAILS |
 | break-quadratic-grant-pool-v1-forced-donation | after | 1001 | 1000 | USDX | holds |
+| break-rental-deposit-escrow-v1-impersonation-drain | before | 0 | 1000 | USDX | FAILS |
+| break-rental-deposit-escrow-v1-impersonation-drain | after | 0 | 1000 | USDX | FAILS |
 | break-salary-stream-v1-force-feed | before | 2000 | 1000 | USDX | FAILS |
 | break-salary-stream-v1-force-feed | after | 2000 | 1000 | USDX | holds |
 | break-sealed-bid-auction-v1-below-reserve | before | 500 | 1000 | USDX | FAILS |
@@ -821,14 +864,12 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 | break-sealed-bid-auction-v2-force-feed | after | 2100 | 1600 | USDX | holds |
 | break-share-vault-v1 | before | 9007199254742256 | 9007199254742254 | vSHARE | FAILS |
 | break-share-vault-v1 | after | 7112847523841 | 7112847523841 | vSHARE | holds |
+| break-share-vault-v2-cross-vault-pull | before | 50 | 0 | USDX | FAILS |
+| break-share-vault-v2-cross-vault-pull | after | 50 | 0 | USDX | FAILS |
 | break-time-suite-v1 | before | 1000 | 600 | USDX | FAILS |
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
-| break-amm-swap-v3-cross-pool-drain | before | 4500 | 5500 | USDX | FAILS |
 | break-flash-loan-router-v2-captured-ctx-pull | before | 0 | 1000 | USDX | FAILS |
-| break-lending-pool-v3-oracle-pull | before | 0 | 4000 | GOLDX | FAILS |
-| break-rental-deposit-escrow-v1-impersonation-drain | before | 0 | 1000 | USDX | FAILS |
 | break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |
-| break-share-vault-v2-cross-vault-pull | before | 50 | 0 | USDX | FAILS |
 | break-twap-dca-vault-v1-oracle-pull | before | 4 | 5 | invariants | FAILS |

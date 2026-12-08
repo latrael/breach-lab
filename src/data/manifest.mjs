@@ -10,9 +10,10 @@ export const contracts = [
     "versions": [
       "v1",
       "v2",
-      "v3"
+      "v3",
+      "v4"
     ],
-    "latest": "v3",
+    "latest": "v4",
     "meta": {
       "title": "AMM Swap",
       "summary": "Constant-product pool that swaps USDX for GOLDX, issues LP shares and charges a swap fee.",
@@ -147,9 +148,10 @@ export const contracts = [
     "versions": [
       "v1",
       "v2",
-      "v3"
+      "v3",
+      "v4"
     ],
-    "latest": "v3",
+    "latest": "v4",
     "meta": {
       "title": "Lending Pool",
       "summary": "Takes GOLDX as collateral and lends USDX at the price the price oracle reports, with repayment and liquidation.",
@@ -218,9 +220,10 @@ export const contracts = [
   {
     "id": "rental-deposit-escrow",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Rental Deposit Escrow",
       "summary": "Tenants escrow a USDX security deposit for a lease term; landlords claim deductions in a fixed window, tenants accept or dispute, and an arbiter (or an even-split timeout) settles so every deposit is paid out exactly once.",
@@ -261,9 +264,10 @@ export const contracts = [
     "id": "share-vault",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Share Vault",
       "summary": "Accepts USDX deposits for vSHARE receipt shares and pays USDX back when shares are redeemed.",
@@ -494,6 +498,12 @@ export const patches = [
     "version": "v3"
   },
   {
+    "id": "patch-amm-swap-v4",
+    "exploit": "break-amm-swap-v3-cross-pool-drain",
+    "contract": "amm-swap",
+    "version": "v4"
+  },
+  {
     "id": "patch-bonding-curve-v2",
     "exploit": "break-bonding-curve-v1-reserve-overflow",
     "contract": "bonding-curve",
@@ -530,6 +540,12 @@ export const patches = [
     "version": "v3"
   },
   {
+    "id": "patch-lending-pool-v4",
+    "exploit": "break-lending-pool-v3-oracle-pull",
+    "contract": "lending-pool",
+    "version": "v4"
+  },
+  {
     "id": "patch-parametric-crop-insurance-v2",
     "exploit": "break-parametric-crop-insurance-v1-proto-underwriter",
     "contract": "parametric-crop-insurance",
@@ -539,6 +555,12 @@ export const patches = [
     "id": "patch-quadratic-grant-pool-v2",
     "exploit": "break-quadratic-grant-pool-v1-forced-donation",
     "contract": "quadratic-grant-pool",
+    "version": "v2"
+  },
+  {
+    "id": "patch-rental-deposit-escrow-v2",
+    "exploit": "break-rental-deposit-escrow-v1-impersonation-drain",
+    "contract": "rental-deposit-escrow",
     "version": "v2"
   },
   {
@@ -564,6 +586,12 @@ export const patches = [
     "exploit": "break-share-vault-v1",
     "contract": "share-vault",
     "version": "v2"
+  },
+  {
+    "id": "patch-share-vault-v3",
+    "exploit": "break-share-vault-v2-cross-vault-pull",
+    "contract": "share-vault",
+    "version": "v3"
   },
   {
     "id": "patch-timelock-vault-v2",

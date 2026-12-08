@@ -1547,3 +1547,44 @@ body { overflow-x: clip; }
 }
 
 .section--nested { padding: 3.5rem 0 0; border-top: 0; }
+
+/* survivor leaderboard ------------------------------------------------------ */
+.survivor-leaderboard { display: grid; gap: 1.25rem; }
+.survivor-leaderboard__title { margin: 0; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.25; color: var(--ink); }
+.survivor-leaderboard__lede { margin: 0.35rem 0 0; color: var(--ink-soft); max-width: var(--prose); }
+.survivor-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.survivor-chip { display: flex; align-items: baseline; gap: 0.45rem; margin: 0; padding: 0.5rem 0.8rem; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); }
+.survivor-chip__value { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.survivor-chip__label { font-size: 0.8rem; color: var(--ink-soft); }
+.survivor-chip[data-tone="ok"] .survivor-chip__value { color: var(--ok); }
+.survivor-chip[data-tone="warm"] .survivor-chip__value { color: #92400e; }
+.survivor-chip[data-tone="bad"] .survivor-chip__value { color: var(--bad); }
+.survivor-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+.survivor-podium__card { margin: 0; padding: 1rem 1.1rem; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.survivor-podium__card[data-status="undefeated"] { border-top: 3px solid var(--ok); }
+.survivor-podium__card[data-status="hardened"] { border-top: 3px solid #d97706; }
+.survivor-podium__card[data-status="open"] { border-top: 3px solid var(--bad); }
+.survivor-podium__rank { margin: 0; font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--ink-faint); }
+.survivor-podium__id { margin: 0.15rem 0 0; font-family: var(--font-mono); font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; }
+.survivor-podium__title { margin: 0.2rem 0 0.6rem; font-size: 0.9rem; color: var(--ink-soft); }
+.survivor-podium__facts { margin: 0.6rem 0 0; font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-faint); }
+.survivor-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.survivor-badge--undefeated { background: var(--ok-tint); color: var(--ok); border: 1px solid var(--ok-line); }
+.survivor-badge--hardened { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+.survivor-badge--open { background: var(--bad-tint); color: var(--bad); border: 1px solid var(--bad-line); }
+.survivor-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.survivor-table__caption { padding: 0.7rem 1rem; text-align: left; font-size: 0.82rem; color: var(--ink-faint); border-bottom: 1px solid var(--hairline); }
+.survivor-table th, .survivor-table td { padding: 0.65rem 0.9rem; text-align: left; font-size: 0.9rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.survivor-table thead th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); background: var(--surface-sunken); }
+.survivor-table tbody tr:last-child th, .survivor-table tbody tr:last-child td { border-bottom: 0; }
+.survivor-table tbody tr[data-status="undefeated"] { background: color-mix(in srgb, var(--ok-tint) 45%, transparent); }
+.survivor-table__rank { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.survivor-table__id { display: block; font-family: var(--font-mono); font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.survivor-table__summary { display: block; margin-top: 0.15rem; font-size: 0.82rem; color: var(--ink-soft); }
+.survivor-table__num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.survivor-note { margin: 0; font-size: 0.82rem; color: var(--ink-faint); }
+.survivor-empty { color: var(--ink-soft); }
+@media (max-width: 720px) {
+  .survivor-podium { grid-template-columns: minmax(0, 1fr); }
+  .survivor-table__summary { display: none; }
+}

@@ -193,7 +193,7 @@ function checkTarget(target, where, contracts) {
 async function discoverExploits(contracts) {
   const dir = path.join(ROOT, 'exploits');
   const found = [];
-  for (const f of listEntries(dir, (e) => e.isFile() && e.name.endsWith('.mjs'))) {
+  for (const f of listEntries(dir, (e) => e.isFile() && e.name.endsWith('.mjs') && !e.name.startsWith('mev-'))) {
     const id = f.name.slice(0, -'.mjs'.length);
     const file = path.join(dir, f.name);
     const where = rel(file);
@@ -217,7 +217,7 @@ async function discoverExploits(contracts) {
 async function discoverPatches(contracts, exploits) {
   const dir = path.join(ROOT, 'patches');
   const found = [];
-  for (const f of listEntries(dir, (e) => e.isFile() && e.name.endsWith('.mjs'))) {
+  for (const f of listEntries(dir, (e) => e.isFile() && e.name.endsWith('.mjs') && !e.name.startsWith('mev-'))) {
     const id = f.name.slice(0, -'.mjs'.length);
     const file = path.join(dir, f.name);
     const where = rel(file);

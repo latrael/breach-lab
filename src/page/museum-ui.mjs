@@ -3,9 +3,9 @@
 //   import { mountMuseum } from './page/museum-ui.mjs';
 //   mountMuseum(document);
 //
-// One module owns the six museum mounts: it draws the exhibit cards, the guided
+// One module owns the seven museum mounts: it draws the exhibit cards, the guided
 // replay stepper with its health meter, the wall label, the vulnerable-vs-patched
-// comparison, the ledger snapshot and the evolution timeline. It also wires the
+// comparison, the ledger snapshot, the survivor leaderboard and the evolution timeline. It also wires the
 // two static pieces of the editorial page: the mock-chain tabs and the
 // light/dark toggle.
 // All copy goes through textContent, so trace and contract data can never
@@ -17,6 +17,7 @@ let narratives = [];
 let summaryStats = { contracts: 0, exploits: 0, patched: 0, open: 0 };
 let incidents = [];
 import { contracts, exploits as manifestExploits, patches as manifestPatches } from '../data/manifest.mjs';
+import { renderSurvivorLeaderboard } from './survivor-leaderboard.mjs';
 import { timeline } from '../data/museum.mjs';
 import { createChain } from '../engine/chain.mjs';
 import { checkInvariants } from '../engine/invariants.mjs';
@@ -1415,6 +1416,8 @@ function drawIndexViews(doc, ctx) {
     ctx.showTab('protocols', { push: true });
     if (ctx.directory) ctx.directory.select(id);
   }));
+  const lbMount = doc.querySelector('[data-body="survivor-leaderboard"]') ?? doc.createElement('div');
+  safely(lbMount, 'Survivor leaderboard', () => renderSurvivorLeaderboard(lbMount, { contracts, exploits: manifestExploits, patches: manifestPatches }));
 }
 
 /**

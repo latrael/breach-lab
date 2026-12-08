@@ -21,29 +21,32 @@ import { checkInvariants } from '../engine/invariants.mjs';
 
 const json = (v) => JSON.parse(JSON.stringify(v));
 
-// All 19 recorded exploits and their merged patches (when patched), kept in
+// All 20 recorded exploits and their merged patches (when patched), kept in
 // lockstep with exploits/ and patches/ so narratives stays complete even when
 // src/data/manifest.mjs lags behind a recent merge.
 const EXPLOIT_SPECS = [
   { id: 'break-amm-swap-v2', patch: 'patch-amm-swap-v3' },
-  { id: 'break-amm-swap-v3-cross-pool-drain', patch: null },
+  { id: 'break-amm-swap-v3-cross-pool-drain', patch: 'patch-amm-swap-v4' },
   { id: 'break-bonding-curve-v1-reserve-overflow', patch: 'patch-bonding-curve-v2' },
   { id: 'break-bonding-curve-v2-shared-curve-token', patch: 'patch-bonding-curve-v3' },
   { id: 'break-defi-suite-v1', patch: 'patch-lending-pool-v2' },
   { id: 'break-flash-loan-router-v1', patch: 'patch-flash-loan-router-v2' },
+  { id: 'break-flash-loan-router-v2-captured-ctx-pull', patch: null },
   { id: 'break-governance-treasury-v2-self-deposit', patch: 'patch-governance-treasury-v3' },
   { id: 'break-lending-pool-v2-self-supply', patch: 'patch-lending-pool-v3' },
-  { id: 'break-lending-pool-v3-oracle-pull', patch: null },
+  { id: 'break-lending-pool-v3-oracle-pull', patch: 'patch-lending-pool-v4' },
   { id: 'break-parametric-crop-insurance-v1-proto-underwriter', patch: 'patch-parametric-crop-insurance-v2' },
   { id: 'break-quadratic-grant-pool-v1-forced-donation', patch: 'patch-quadratic-grant-pool-v2' },
-  { id: 'break-rental-deposit-escrow-v1-impersonation-drain', patch: null },
+  { id: 'break-rental-deposit-escrow-v1-impersonation-drain', patch: 'patch-rental-deposit-escrow-v2' },
   { id: 'break-salary-stream-v1-force-feed', patch: 'patch-salary-stream-v2' },
   { id: 'break-sealed-bid-auction-v1-below-reserve', patch: 'patch-sealed-bid-auction-v2' },
   { id: 'break-sealed-bid-auction-v1-unsolicited-payment', patch: null },
   { id: 'break-sealed-bid-auction-v2-force-feed', patch: 'patch-sealed-bid-auction-v3' },
   { id: 'break-share-vault-v1', patch: 'patch-share-vault-v2' },
+  { id: 'break-share-vault-v2-cross-vault-pull', patch: 'patch-share-vault-v3' },
   { id: 'break-time-suite-v1', patch: 'patch-timelock-vault-v2' },
   { id: 'break-timelock-vault-v2-inherited-key', patch: 'patch-timelock-vault-v3' },
+  { id: 'break-twap-dca-vault-v1-oracle-pull', patch: null },
 ];
 
 const PATCH_BY_EXPLOIT = new Map(EXPLOIT_SPECS.map((s) => [s.id, s.patch]));
@@ -708,6 +711,72 @@ const COPY = {
     ],
   },
 
+  'break-share-vault-v2-cross-vault-pull': {
+    title: 'The vault that became another vault’s depositor',
+    headline: 'Share Vault v2 blocks deposits from itself, but not deposits pulled from a sibling vault’s reserves.',
+    tldr: 'A deposit into a second Share Vault is sent with the first vault as sender, pulling 50 USDX out of the first vault while its books still say 100.',
+    summary: 'Share Vault v2 scopes shares correctly, yet its deposit guard trusts any sender other than the receiving vault itself, so a cross-vault pull can drain reserves without moving the victim vault’s asset ledger.',
+    whatWentWrong:
+      'Share Vault v2 fixed the self-deposit accounting hole by rejecting only ctx.sender === ctx.self. That guard is evaluated by the vault receiving the deposit, not by the vault whose money is being spent. After Alice deposits 100 USDX into the first vault, a second unmodified Share Vault is deployed. Calling deposit(50) on that second vault with the first vault as sender passes the second vault’s self-check. ctx.pull() moves 50 USDX out of the first vault and into the second, while the first vault’s totalAssets remains 100. The victim now holds only 50 USDX against 100 USDX of recorded assets, breaking assets-backed.',
+    rootCause:
+      'The deposit pull trusts an unauthenticated contract sender; a guard limited to the receiving contract’s own address cannot prevent another contract instance from being used as the source of the pull.',
+    howPatched:
+      'Share Vault v3 (patch-share-vault-v3) enables strictOrigin and rejects contract senders on deposit pulls via ctx.isContract(ctx.sender), preventing sibling vaults from pulling reserves.',
+    fixSummary:
+      'Patched in v3: strictOrigin plus ctx.isContract(ctx.sender) guard blocks cross-vault pulls.',
+    severity: 'critical',
+    lesson: 'A self-call guard must cover the whole contract family, not just the single address being called.',
+    stepNotes: [
+      'Alice deposits 100 USDX into the target vault, leaving 100 held and 100 totalAssets.',
+      'A second unmodified Share Vault v2 is deployed at share-vault-b.',
+      'deposit(50) on share-vault-b is sent from the target vault, pulling 50 USDX out of the target while its totalAssets stays 100.',
+    ],
+  },
+
+  'break-flash-loan-router-v2-captured-ctx-pull': {
+    title: 'The flash-loan borrower who kept the spare key',
+    headline: 'Flash Loan Router v2 passes a callback ctx object that stays live after the loan ends, letting a borrower pull the router’s entire reserve later.',
+    tldr: 'An attacker repays a flash loan honestly, saves the callback ctx reference, and uses it in a later call to drain the router’s USDX reserves after the repayment check has already passed.',
+    summary: 'Eight-wave undefeated OG survivor Flash Loan Router v2 fell to a capability-revocation bug: retaining the callback ctx closure lets a receiver call ctx.pull() against the router outside the flash-loan frame.',
+    whatWentWrong:
+      'During flashLoan(), the router invokes onFlashLoan() on the borrower via ctx.call(). Inside that callback, ctx.sender is the router and ctx.pull() debits the router into the borrower. The malicious receiver repays the loan in full so the router’s lock and balance-after check both pass — but saves the ctx object in a module variable. In a follow-up transaction from a normal EOA, the receiver calls savedCtx.pull() and drains the router’s USDX reserves to zero while LP deposit records remain unchanged, breaking reserves-cover-deposits under strictOrigin.',
+    rootCause:
+      'Call-frame ctx capability objects are never revoked when their frame returns, so a stashed ctx retains pull authority over its original caller indefinitely.',
+    howPatched:
+      'Open zero-day — awaiting a v3 patch or engine-level ctx frame revocation that invalidates ctx methods as soon as a call frame exits.',
+    fixSummary:
+      'Open zero-day: revoke ctx capabilities on frame exit so stashed callback contexts throw if invoked later.',
+    severity: 'critical',
+    lesson: 'Never hand out an unrevoked capability closure to untrusted code — revoke permissions the instant the call frame returns.',
+    stepNotes: [
+      'LPs deposit USDX into Flash Loan Router v2, backing deposits 1:1 with reserves.',
+      'The attacker takes a flash loan, repays it honestly inside onFlashLoan(), and stashes the callback ctx object.',
+      'In a second transaction after the loan lock clears, the attacker invokes savedCtx.pull() to drain the router’s reserves to zero.',
+    ],
+  },
+
+  'break-twap-dca-vault-v1-oracle-pull': {
+    title: 'The TWAP oracle that pocketed the DCA vault’s shares',
+    headline: 'TWAP DCA Vault v1 calls an external oracle inside executeSlice() without checking whether the oracle pulled the vault’s parked vSHARE tokens.',
+    tldr: 'During a routine keeper slice execution, a malicious price oracle calls ctx.pull() on its caller (the DCA vault) and steals all parked share-vault receipts while still returning a valid price.',
+    summary: 'Season 2’s 3-protocol composable TWAP DCA Vault trusts any configured oracle address during executeSlice(), allowing an oracle callback to pull parked vSHARE tokens directly out of the vault.',
+    whatWentWrong:
+      'TWAP DCA Vault v1 parks user USDX in share-vault (receiving vSHARE receipts) and reads a TWAP price via ctx.call(oracle, "price") inside executeSlice(). Because ctx.call() sets ctx.sender inside the oracle to the DCA vault itself, a malicious oracle can call ctx.pull("vSHARE", vaultShares) during the read and still return a valid positive integer price. The DCA vault never verifies that its vSHARE balance survived the oracle read intact, breaking parked-shares-backed under strictOrigin.',
+    rootCause:
+      'External read callbacks receive full ctx.pull() authority over the calling contract, and the vault neither restricts the oracle nor asserts pre/post token balance preservation across the read.',
+    howPatched:
+      'Open zero-day — awaiting a v2 patch that snapshots parked vSHARE, USDX, and GOLDX balances before ctx.call(oracle, "price") and reverts if any balance drops.',
+    fixSummary:
+      'Open zero-day: assert balance preservation across external oracle calls (and/or read-only call frames).',
+    severity: 'critical',
+    lesson: 'A "read-only" external call is only read-only if the runtime enforces it or the caller verifies its balances didn’t move.',
+    stepNotes: [
+      'A user creates a DCA plan and parks USDX into share-vault via twap-dca-vault.',
+      'A keeper calls executeSlice(), which invokes ctx.call(oracle, "price") with ctx.sender set to the DCA vault.',
+      'The malicious oracle pulls the vault’s vSHARE balance while returning a valid price, falsifying parked-shares-backed.',
+    ],
+  },
+
   'break-time-suite-v1': {
     title: 'The withdrawal that was paid and still owed',
     headline: 'Timelock Vault v1 pays out a withdrawal but forgets to lower the user’s deposit balance, letting her queue the same cash twice.',
@@ -908,7 +977,7 @@ for (const incident of incidents) {
   }
 }
 
-// Append every remaining exploit in exploits/ so all 19 exploits are always present.
+// Append every remaining exploit in exploits/ so all 20 exploits are always present.
 for (const spec of EXPLOIT_SPECS) {
   if (seenIds.has(spec.id)) continue;
   seenIds.add(spec.id);

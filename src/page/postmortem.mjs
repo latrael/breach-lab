@@ -1,6 +1,8 @@
 // Breach Lab Incident Museum: Post-mortem Card view.
 // Plain ESM, zero external dependencies, textContent-only DOM updates.
 
+import { renderDiffViewer } from './diff-viewer.mjs';
+
 const STYLE_ID = 'bl-postmortem-style';
 const CSS = `
 .postmortem { display: grid; gap: 0.5rem; }
@@ -68,6 +70,21 @@ export function render(el, incident) {
   card.appendChild(meta);
 
   add(card, 'p', 'pm-summary', incident.summary ?? '');
+
+  // Patched exhibits can show the exact vN -> vN+1 fix inline (diff-viewer.mjs).
+  const patch = incident.patch ?? incident.after;
+  if (patch && typeof patch === 'object' && (patch.beforeText != null || patch.afterText != null || Array.isArray(patch.diff))) {
+    const diffHost = doc.createElement('div');
+    diffHost.className = 'pm-diff';
+    card.appendChild(diffHost);
+    renderDiffViewer(diffHost, {
+      beforeLabel: patch.beforeLabel ?? 'vN',
+      afterLabel: patch.afterLabel ?? 'vN+1',
+      beforeText: patch.beforeText ?? incident.beforeText ?? '',
+      afterText: patch.afterText ?? incident.afterText ?? '',
+      entries: patch.diff,
+    });
+  }
 
   el.appendChild(card);
 }

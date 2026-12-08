@@ -14,6 +14,7 @@
 // fallback so the museum never throws page errors when the daemon is unreachable.
 
 import { contracts as manifestContracts } from '../data/manifest.mjs';
+import { renderWargamePanel } from './wargame-panel.mjs';
 
 export const DEFAULT_RPC_URL = 'https://breach-lab-chain.fly.dev';
 
@@ -345,6 +346,15 @@ export function mountLiveChain(doc = globalThis.document) {
   explorerGrid.append(lbCard, feedCard);
 
   root.append(bar, alarmBanner, metrics, actionsGrid, explorerGrid);
+
+  // --- Capture-the-Vault War Game panel (Season 2): live /rpc/wargame card.
+  const wargameCard = make(doc, 'article', 'live-card');
+  wargameCard.append(make(doc, 'h3', 'live-card__title', 'Capture-the-Vault War Game'));
+  const wargameMount = make(doc, 'div', 'live-wargame');
+  wargameCard.append(wargameMount);
+  root.append(wargameCard);
+  renderWargamePanel(wargameMount, { rpcUrl: state.rpcUrl }).catch(() => {});
+
   mount.replaceChildren(root);
 
   // --- Render helpers
