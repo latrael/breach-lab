@@ -79,6 +79,7 @@ export function createChain(opts = {}) {
   const gasLimit = positiveSafeInt(opts.gasLimit, DEFAULT_GAS_LIMIT, 'gasLimit');
   const maxDepth = positiveSafeInt(opts.maxDepth, DEFAULT_MAX_DEPTH, 'maxDepth');
   const strictOrigin = Boolean(opts.strictOrigin);
+  const revokeCtxOnExit = Boolean(opts.revokeCtxOnExit);
   const state = createState();
   const registry = createRegistry();
   // One entry per execute() call, appended in call order; see execute().
@@ -154,8 +155,9 @@ export function createChain(opts = {}) {
     const before = structuredClone(state.balances);
     const saved = cloneState(state);
     const eventMark = pendingEvents ? pendingEvents.length : 0;
+    let frameActive = true;
     try {
-      const result = contract[method](makeCtx(sender, to, depth), ...args);
+      const result = contract[method](makeCtx(sender, to, depth, () => frameActive), ...args);
       step.diff = diffBalances(before, state.balances);
       return result;
     } catch (err) {
@@ -163,11 +165,18 @@ export function createChain(opts = {}) {
       // Events of this frame (and of the frames it called) go with it.
       if (pendingEvents) pendingEvents.length = eventMark;
       throw err;
+    } finally {
+      frameActive = false;
     }
   }
 
-  function makeCtx(sender, self, depth) {
+  function makeCtx(sender, self, depth, isFrameActive = () => true) {
     if (!Object.hasOwn(state.storage, self)) defineOwn(state.storage, self, {});
+    const assertActive = () => {
+      if (revokeCtxOnExit && !isFrameActive()) {
+        throw new Error(`ctx for '${self}' has been revoked after its call frame exited`);
+      }
+    };
     return {
       sender,
       self,
@@ -177,24 +186,29 @@ export function createChain(opts = {}) {
       balanceOf: (addr, token) => getBalance(state, addr, token),
       isContract: (addr) => registry.contracts.has(addr),
       transfer(to, token, n) {
+        assertActive();
         charge(GAS.transfer);
         debit(state, self, token, n);
         credit(state, to, token, n);
       },
       pull(token, n) {
+        assertActive();
         charge(GAS.pull);
         debit(state, sender, token, n);
         credit(state, self, token, n);
       },
       mint(to, token, n) {
+        assertActive();
         charge(GAS.mint);
         credit(state, to, token, n);
       },
       burn(from, token, n) {
+        assertActive();
         charge(GAS.burn);
         debit(state, from, token, n);
       },
       emit(name, data = null) {
+        assertActive();
         if (typeof name !== 'string' || name.length === 0) {
           throw new TypeError('emit requires a non-empty string event name');
         }
@@ -205,7 +219,7 @@ export function createChain(opts = {}) {
         pendingEvents.push({ address: self, name, data: JSON.parse(json) });
       },
       gasLeft: () => (pendingEvents === null ? gasLimit : gasLimit - gasUsed),
-      call: (to, method, ...args) => invoke(self, to, method, args, depth + 1),
+      call: (to, method, ...args) => { assertActive(); return invoke(self, to, method, args, depth + 1); },
     };
   }
 
@@ -216,6 +230,7 @@ export function createChain(opts = {}) {
     gasLimit,
     maxDepth,
     strictOrigin,
+    revokeCtxOnExit,
     isContract(addr) {
       return registry.contracts.has(addr);
     },
