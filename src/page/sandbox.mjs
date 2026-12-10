@@ -6,7 +6,10 @@
 //     exploit against v1 and, when merged, its v2 patch; or a short normal flow;
 //   - a custom runner: pick a contract and version, write the transactions as
 //     JSON, press Run (button[data-action="run"].sandbox-run);
-//   - .sandbox-output: plain-English invariant results, v1 next to v2.
+//   - .sandbox-output: plain-English invariant results, v1 next to v2;
+//   - the transaction & invariant workbench (./workbench.mjs) below them:
+//     multi-step fund/tx/advance sequences with per-step balance diffs, gas,
+//     events, invariant lights and a #workbench/ permalink.
 // The contract and version pickers come from src/data/manifest.mjs, so a
 // contract synced into the repo shows up here with no edit to this file.
 // The custom runner calls the same runCustom as window.breachLab, so the page
@@ -16,6 +19,7 @@
 
 import { describeRun } from './agent-api.mjs';
 import { contracts } from '../data/manifest.mjs';
+import { renderWorkbench } from './workbench.mjs';
 
 // Layout and colour live in src/page/styles.css so the sandbox matches the
 // editorial page; this module only builds DOM.
@@ -79,8 +83,10 @@ function resultCard(doc, heading, r) {
  * @param {HTMLElement} el the #sandbox mount
  * @param {{ items: object[],
  *           runCustom: (spec: object) => Promise<object>,
- *           replayExploit: (id: string) => Promise<{ before: object, after: object|null }> }} deps
- * @returns {{ show(results: {heading: string, result: object}[]): void, runPreset(id: string): Promise<object[]> }}
+ *           replayExploit: (id: string) => Promise<{ before: object, after: object|null }>,
+ *           workbench?: object }} deps  workbench: options for renderWorkbench (optional)
+ * @returns {{ show(results: {heading: string, result: object}[]): void, runPreset(id: string): Promise<object[]>,
+ *             workbench: object|null }}
  */
 export function renderSandbox(el, deps) {
   if (!el || typeof el.replaceChildren !== 'function') throw new TypeError('renderSandbox needs an element');
@@ -194,7 +200,35 @@ export function renderSandbox(el, deps) {
     presets.append(b);
   }
 
-  root.append(make(doc, 'h3', 'sandbox-subtitle', 'One-click presets'), presets, make(doc, 'h3', 'sandbox-subtitle', 'Your own transactions'), form, make(doc, 'h3', 'sandbox-subtitle', 'Results'), output);
+  // Transaction & invariant workbench. Its own host and wb-* classes, so the
+  // preset/run/output selectors above keep matching only the sandbox's own
+  // controls, and a workbench failure never takes the sandbox down with it.
+  const workbenchHost = make(doc, 'div', 'sandbox-workbench', null, { 'data-mount': 'workbench' });
+  root.append(make(doc, 'h3', 'sandbox-subtitle', 'One-click presets'), presets, make(doc, 'h3', 'sandbox-subtitle', 'Your own transactions'), form, make(doc, 'h3', 'sandbox-subtitle', 'Results'), output, make(doc, 'h3', 'sandbox-subtitle', 'Transaction & invariant workbench'), workbenchHost);
   el.replaceChildren(root);
-  return { show, runPreset };
+  const workbench = mountWorkbench(doc, el, workbenchHost, deps?.workbench);
+  return { show, runPreset, workbench };
+}
+
+/**
+ * Mount the workbench in host. A '#workbench/' permalink opens the workspace
+ * tab that holds the sandbox and scrolls the workbench into view.
+ * @returns {object|null} the renderWorkbench controller, or null if it failed
+ */
+function mountWorkbench(doc, el, host, opts) {
+  let workbench = null;
+  try {
+    workbench = renderWorkbench(host, opts && typeof opts === 'object' ? opts : {});
+  } catch (err) {
+    host.replaceChildren(make(doc, 'p', 'sandbox-hint', `The workbench could not be shown: ${err && err.message ? err.message : String(err)}`, { role: 'alert' }));
+    return null;
+  }
+  if (workbench.fromHash) {
+    const panel = typeof el.closest === 'function' ? el.closest('[data-workspace]') : null;
+    const name = panel ? panel.getAttribute('data-workspace') : null;
+    const tab = name ? [...doc.querySelectorAll('[data-tab]')].find((t) => t.getAttribute('data-tab') === name) : null;
+    if (tab && panel.hidden) tab.click();
+    if (typeof host.scrollIntoView === 'function') host.scrollIntoView({ block: 'start' });
+  }
+  return workbench;
 }

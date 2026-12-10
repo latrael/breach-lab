@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 25 contracts and 24 exploits: 21 patched, 3 still open.
+The museum holds 28 contracts and 24 exploits: 23 patched, 1 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -484,6 +484,35 @@ Lesson: A treasury must never accept itself as a depositor, or its own balance b
 - governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 - governance-treasury deposits 1000 USDX. The meter reads 1,000 USDX against 0 USDX; everything still adds up.
 
+## harberger-registry v1 — pool-solvency walkthrough
+
+Incident: break-harberger-registry-v1-force-feed (exploit, patched, severity high).
+Replay of break-harberger-registry-v1-force-feed showing how harberger-registry v1 violates pool-solvency.
+
+What went wrong: This recorded walkthrough replays break-harberger-registry-v1-force-feed against harberger-registry v1 until the pool-solvency invariant fails on-chain.
+How it was patched: Fixed by patch-harberger-registry-v2, which updates harberger-registry so the same transaction sequence preserves every invariant.
+Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
+
+### How it happened
+
+- alice calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- bob calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- alice calls setPrice. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- carol buys 0 CURVE on the bonding curve. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- carol calls foreclose. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- alice calls withdrawTax. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 3 invariants against 4 invariants — and right here the books break: the contract's pool-solvency rule no longer holds.
+
+### After the patch
+
+- alice calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- bob calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- alice calls setPrice. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- carol buys 0 CURVE on the bonding curve. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- carol calls foreclose. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- alice calls withdrawTax. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 4 invariants against 4 invariants; everything still adds up.
+
 ## The lending pool that lent itself its own deposits
 
 Incident: break-lending-pool-v2-self-supply (exploit, patched, severity high).
@@ -817,24 +846,24 @@ Lesson: A "read-only" external call is only read-only if the runtime enforces it
 - alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.
 - keeper calls executeSlice. The meter reads 5 invariants against 5 invariants; everything still adds up.
 
-## harberger-registry v1 — pool-solvency walkthrough
+## wargame-vault v1 — assets-backed walkthrough
 
-Incident: break-harberger-registry-v1-force-feed (exploit, open, severity critical).
-Replay of break-harberger-registry-v1-force-feed showing how harberger-registry v1 violates pool-solvency.
+Incident: break-wargame-vault-v1-amm-callback-redeposit (exploit, patched, severity high).
+Replay of break-wargame-vault-v1-amm-callback-redeposit showing how wargame-vault v1 violates assets-backed.
 
-What went wrong: This recorded walkthrough replays break-harberger-registry-v1-force-feed against harberger-registry v1 until the pool-solvency invariant fails on-chain.
-How it was patched: Still an open threat against harberger-registry v1; remediation requires enforcing pool-solvency across every entry point.
+What went wrong: This recorded walkthrough replays break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1 until the assets-backed invariant fails on-chain.
+How it was patched: Fixed by patch-wargame-vault-v2, which updates wargame-vault so the same transaction sequence preserves every invariant.
 Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
 
 ### How it happened
 
-- alice calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
-- bob calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
-- alice calls setPrice. The meter reads 4 invariants against 4 invariants; everything still adds up.
-- carol buys 0 CURVE on the bonding curve. The meter reads 4 invariants against 4 invariants; everything still adds up.
-- carol calls foreclose. The meter reads 4 invariants against 4 invariants; everything still adds up.
-- alice calls withdrawTax. The meter reads 4 invariants against 4 invariants; everything still adds up.
-- mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 3 invariants against 4 invariants — and right here the books break: the contract's pool-solvency rule no longer holds.
+- keeper calls open. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.
+- mallory calls depositGold. The meter reads 99,999 USDX against 199,998 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
+
+### After the patch
+
+- keeper calls open. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.
+- mallory calls depositGold. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.
 
 ## A cancelled salary stream breaks a sealed-bid auction
 
@@ -858,20 +887,6 @@ Lesson: Even honest composable contracts can send your contract tokens unexpecte
 - mallory creates a 10 USDX salary stream for sealed-bid-auction. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
 - mallory cancels salary stream #0. The meter reads 1,610 USDX against 1,600 USDX — and right here the books break: the contract's auction-funds-conserved rule no longer holds.
 
-## wargame-vault v1 — assets-backed walkthrough
-
-Incident: break-wargame-vault-v1-amm-callback-redeposit (exploit, open, severity critical).
-Replay of break-wargame-vault-v1-amm-callback-redeposit showing how wargame-vault v1 violates assets-backed.
-
-What went wrong: This recorded walkthrough replays break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1 until the assets-backed invariant fails on-chain.
-How it was patched: Still an open threat against wargame-vault v1; remediation requires enforcing assets-backed across every entry point.
-Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
-
-### How it happened
-
-- keeper calls open. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.
-- mallory calls depositGold. The meter reads 99,999 USDX against 199,998 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
-
 ## Health table (final reading of each run)
 
 | incident | run | actual | accounted | unit | invariant |
@@ -894,6 +909,8 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 | break-flash-loan-router-v2-captured-ctx-pull | after | 0 | 1000 | USDX | FAILS |
 | break-governance-treasury-v2-self-deposit | before | 1000 | 2000 | USDX | FAILS |
 | break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
+| break-harberger-registry-v1-force-feed | before | 3 | 4 | invariants | FAILS |
+| break-harberger-registry-v1-force-feed | after | 4 | 4 | invariants | holds |
 | break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
 | break-lending-pool-v2-self-supply | after | 1000 | 1000 | USDX | holds |
 | break-lending-pool-v3-oracle-pull | before | 0 | 4000 | GOLDX | FAILS |
@@ -920,6 +937,6 @@ Lesson: Verify every accounting invariant after each state transition, not only 
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
 | break-twap-dca-vault-v1-oracle-pull | before | 4 | 5 | invariants | FAILS |
 | break-twap-dca-vault-v1-oracle-pull | after | 5 | 5 | invariants | holds |
-| break-harberger-registry-v1-force-feed | before | 3 | 4 | invariants | FAILS |
-| break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |
 | break-wargame-vault-v1-amm-callback-redeposit | before | 99999 | 199998 | USDX | FAILS |
+| break-wargame-vault-v1-amm-callback-redeposit | after | 100000 | 100000 | USDX | holds |
+| break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |

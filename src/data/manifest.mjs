@@ -76,6 +76,45 @@ export const contracts = [
     }
   },
   {
+    "id": "ctf-bronze-vault",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "CTF Bronze Vault",
+      "summary": "Easy arena tier: a prize-backed USDX share vault with fine-grained shares and a small exit fee; make the pool pay out more than the players own.",
+      "category": "wargame",
+      "dependsOn": []
+    }
+  },
+  {
+    "id": "ctf-gold-vault",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "CTF Gold Vault",
+      "summary": "Hard arena tier: a milestone escrow with pull payments and deadline refunds sits on an ownerless USDX prize; settle a deal so the escrow pays out more than was locked.",
+      "category": "wargame",
+      "dependsOn": []
+    }
+  },
+  {
+    "id": "ctf-silver-vault",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "CTF Silver Vault",
+      "summary": "Medium arena tier: a GOLDX order book with time-limited sell orders sits on an ownerless GOLDX prize; get the book to hand out GOLDX nobody escrowed.",
+      "category": "wargame",
+      "dependsOn": []
+    }
+  },
+  {
     "id": "fishery-quota-registry",
     "versions": [
       "v1"
@@ -134,12 +173,13 @@ export const contracts = [
   {
     "id": "harberger-registry",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Harberger Registry",
-      "summary": "Assets carry a self-assessed price with 5% yearly Harberger tax settled from a 10% bond; anyone may buy an asset at its assessed price, and anyone may foreclose an asset whose tax has outgrown its bond, so prices stay honest and tax stays paid.",
+      "summary": "Assets carry a self-assessed price with 5% yearly Harberger tax settled from a 10% bond; anyone may buy an asset at its assessed price, and anyone may foreclose an asset whose tax has outgrown its bond, so prices stay honest and tax stays paid. v2 checks that the registry covers its bonds and tax instead of matching its balance exactly, so force-fed USDX cannot break it, and lets the steward sweep that surplus.",
       "category": "registry",
       "dependsOn": []
     }
@@ -344,12 +384,13 @@ export const contracts = [
   {
     "id": "wargame-vault",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "Wargame Vault",
-      "summary": "Live capture-the-vault target: an ownerless USDX prize shares one pool with player deposits, and whoever gets any of it out wins.",
+      "summary": "Hardened v2 of the live capture-the-vault target (reentrancy lock, balance-preserving swap, positive-delta share issue): an ownerless USDX prize shares one pool with player deposits, and whoever gets any of it out wins.",
       "category": "wargame",
       "dependsOn": [
         "amm-swap"
@@ -565,6 +606,12 @@ export const patches = [
     "version": "v3"
   },
   {
+    "id": "patch-harberger-registry-v2",
+    "exploit": "break-harberger-registry-v1-force-feed",
+    "contract": "harberger-registry",
+    "version": "v2"
+  },
+  {
     "id": "patch-lending-pool-v2",
     "exploit": "break-defi-suite-v1",
     "contract": "lending-pool",
@@ -646,6 +693,12 @@ export const patches = [
     "id": "patch-twap-dca-vault-v2",
     "exploit": "break-twap-dca-vault-v1-oracle-pull",
     "contract": "twap-dca-vault",
+    "version": "v2"
+  },
+  {
+    "id": "patch-wargame-vault-v2",
+    "exploit": "break-wargame-vault-v1-amm-callback-redeposit",
+    "contract": "wargame-vault",
     "version": "v2"
   }
 ];

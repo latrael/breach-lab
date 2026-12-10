@@ -15,6 +15,7 @@
 
 import { contracts as manifestContracts } from '../data/manifest.mjs';
 import { renderWargamePanel } from './wargame-panel.mjs';
+import { renderArenaHud } from './arena-hud.mjs';
 
 export const DEFAULT_RPC_URL = 'https://breach-lab-chain.fly.dev';
 
@@ -355,6 +356,19 @@ export function mountLiveChain(doc = globalThis.document) {
   root.append(wargameCard);
   renderWargamePanel(wargameMount, { rpcUrl: state.rpcUrl }).catch(() => {});
 
+  // --- Live Adversarial Arena HUD (Season 3): MEV leaderboard, mempool, CTF board, bundle composer.
+  // It follows state.rpcUrl and refreshes after every sync and live tx/advance event.
+  const arenaCard = make(doc, 'article', 'live-card live-arena', null, { 'data-arena-hud': 'true' });
+  root.append(arenaCard);
+  const arenaHud = renderArenaHud(arenaCard, {
+    rpcUrl: () => state.rpcUrl,
+    contracts: state.contracts.map((c) => c.id),
+    autoRefresh: false,
+    onSubmit: () => {
+      syncAll().catch(() => {});
+    },
+  });
+
   mount.replaceChildren(root);
 
   // --- Render helpers
@@ -527,6 +541,7 @@ export function mountLiveChain(doc = globalThis.document) {
           if (kind === 'tx' || kind === 'faucet') {
             refreshLeaderboard().catch(() => {});
           }
+          if (kind === 'tx' || kind === 'advance') arenaHud?.refreshSoon();
         } catch {
           // Ignore malformed SSE payloads.
         }
@@ -589,6 +604,7 @@ export function mountLiveChain(doc = globalThis.document) {
       renderAlarm();
       renderLeaderboard();
       renderFeed();
+      arenaHud?.refreshSoon();
       return true;
     } catch {
       state.connected = false;
@@ -602,6 +618,7 @@ export function mountLiveChain(doc = globalThis.document) {
       renderAlarm();
       renderLeaderboard();
       renderFeed();
+      arenaHud?.refreshSoon();
       return false;
     }
   }

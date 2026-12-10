@@ -16309,16 +16309,16 @@
     {
       "id": "break-harberger-registry-v1-force-feed",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "harberger-registry v1 — pool-solvency walkthrough",
       "headline": "Deterministic walkthrough of break-harberger-registry-v1-force-feed against harberger-registry v1.",
       "tldr": "Replay of break-harberger-registry-v1-force-feed showing how harberger-registry v1 violates pool-solvency.",
       "summary": "Deterministic walkthrough of break-harberger-registry-v1-force-feed demonstrating how harberger-registry v1 fails pool-solvency.",
       "whatWentWrong": "This recorded walkthrough replays break-harberger-registry-v1-force-feed against harberger-registry v1 until the pool-solvency invariant fails on-chain.",
       "rootCause": "A state transition in harberger-registry v1 violates the pool-solvency invariant.",
-      "howPatched": "Still an open threat against harberger-registry v1; remediation requires enforcing pool-solvency across every entry point.",
-      "fixSummary": "Open threat awaiting a hardened harberger-registry release.",
-      "severity": "critical",
+      "howPatched": "Fixed by patch-harberger-registry-v2, which updates harberger-registry so the same transaction sequence preserves every invariant.",
+      "fixSummary": "Closed by patch-harberger-registry-v2.",
+      "severity": "high",
       "lesson": "Verify every accounting invariant after each state transition, not only on happy-path flows.",
       "stepNotes": [
         "Replay the transaction trace to inspect how balances and storage diverge."
@@ -16908,6 +16908,596 @@
             "caption": "mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 3 invariants against 4 invariants — and right here the books break: the contract's pool-solvency rule no longer holds.",
             "invariantHeld": false,
             "actual": 3,
+            "accounted": 4,
+            "unit": "invariants"
+          }
+        ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "harberger-registry",
+            "method": "register",
+            "args": [
+              10000
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 100000,
+                "after": 99000,
+                "delta": -1000
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "harberger-registry",
+                "method": "register",
+                "args": [
+                  10000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 99000,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 0,
+                "block": 0,
+                "now": 0,
+                "address": "harberger-registry",
+                "name": "AssetRegistered",
+                "data": {
+                  "assetId": 0,
+                  "owner": "alice",
+                  "value": 10000,
+                  "bond": 1000
+                }
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "harberger-registry",
+            "method": "register",
+            "args": [
+              20000
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 100000,
+                "after": 98000,
+                "delta": -2000
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 1000,
+                "after": 3000,
+                "delta": 2000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "harberger-registry",
+                "method": "register",
+                "args": [
+                  20000
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 98000,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 3000,
+                    "delta": 2000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 1,
+                "block": 0,
+                "now": 0,
+                "address": "harberger-registry",
+                "name": "AssetRegistered",
+                "data": {
+                  "assetId": 1,
+                  "owner": "bob",
+                  "value": 20000,
+                  "bond": 2000
+                }
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "now": 2592000,
+            "block": 1,
+            "from": "alice",
+            "to": "harberger-registry",
+            "method": "setPrice",
+            "args": [
+              0,
+              12000
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 99000,
+                "after": 98759,
+                "delta": -241
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 3000,
+                "after": 3241,
+                "delta": 241
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2592000,
+                "block": 1,
+                "from": "alice",
+                "to": "harberger-registry",
+                "method": "setPrice",
+                "args": [
+                  0,
+                  12000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 99000,
+                    "after": 98759,
+                    "delta": -241
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 3000,
+                    "after": 3241,
+                    "delta": 241
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 2,
+                "block": 1,
+                "now": 2592000,
+                "address": "harberger-registry",
+                "name": "PriceSet",
+                "data": {
+                  "assetId": 0,
+                  "value": 12000,
+                  "bond": 1200
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "now": 2592000,
+            "block": 1,
+            "from": "carol",
+            "to": "harberger-registry",
+            "method": "buy",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 30,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 98759,
+                "after": 111959,
+                "delta": 13200
+              },
+              {
+                "address": "carol",
+                "token": "USDX",
+                "before": 100000,
+                "after": 86800,
+                "delta": -13200
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2592000,
+                "block": 1,
+                "from": "carol",
+                "to": "harberger-registry",
+                "method": "buy",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 98759,
+                    "after": 111959,
+                    "delta": 13200
+                  },
+                  {
+                    "address": "carol",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 86800,
+                    "delta": -13200
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 3,
+                "block": 1,
+                "now": 2592000,
+                "address": "harberger-registry",
+                "name": "AssetBought",
+                "data": {
+                  "assetId": 0,
+                  "buyer": "carol",
+                  "price": 12000,
+                  "taxDue": 0,
+                  "toSeller": 12000
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "now": 97200000,
+            "block": 2,
+            "from": "carol",
+            "to": "harberger-registry",
+            "method": "foreclose",
+            "args": [
+              1
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 98000,
+                "after": 114918,
+                "delta": 16918
+              },
+              {
+                "address": "carol",
+                "token": "USDX",
+                "before": 86800,
+                "after": 64800,
+                "delta": -22000
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 3241,
+                "after": 8323,
+                "delta": 5082
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 97200000,
+                "block": 2,
+                "from": "carol",
+                "to": "harberger-registry",
+                "method": "foreclose",
+                "args": [
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 98000,
+                    "after": 114918,
+                    "delta": 16918
+                  },
+                  {
+                    "address": "carol",
+                    "token": "USDX",
+                    "before": 86800,
+                    "after": 64800,
+                    "delta": -22000
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 3241,
+                    "after": 8323,
+                    "delta": 5082
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 4,
+                "block": 2,
+                "now": 97200000,
+                "address": "harberger-registry",
+                "name": "AssetForeclosed",
+                "data": {
+                  "assetId": 1,
+                  "buyer": "carol",
+                  "price": 20000,
+                  "taxDue": 5082,
+                  "toSeller": 16918
+                }
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "now": 97200000,
+            "block": 2,
+            "from": "alice",
+            "to": "harberger-registry",
+            "method": "withdrawTax",
+            "args": [
+              5123
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 111959,
+                "after": 117082,
+                "delta": 5123
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 8323,
+                "after": 3200,
+                "delta": -5123
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 97200000,
+                "block": 2,
+                "from": "alice",
+                "to": "harberger-registry",
+                "method": "withdrawTax",
+                "args": [
+                  5123
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 111959,
+                    "after": 117082,
+                    "delta": 5123
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 8323,
+                    "after": 3200,
+                    "delta": -5123
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 5,
+                "block": 2,
+                "now": 97200000,
+                "address": "harberger-registry",
+                "name": "TaxWithdrawn",
+                "data": {
+                  "amount": 5123
+                }
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "now": 97200000,
+            "block": 2,
+            "from": "mallory",
+            "to": "harberger-registry-donor",
+            "method": "donate",
+            "args": [
+              "harberger-registry",
+              250
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 3200,
+                "after": 3450,
+                "delta": 250
+              },
+              {
+                "address": "harberger-registry-donor",
+                "token": "USDX",
+                "before": 250,
+                "after": 0,
+                "delta": -250
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 97200000,
+                "block": 2,
+                "from": "mallory",
+                "to": "harberger-registry-donor",
+                "method": "donate",
+                "args": [
+                  "harberger-registry",
+                  250
+                ],
+                "diff": [
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 3200,
+                    "after": 3450,
+                    "delta": 250
+                  },
+                  {
+                    "address": "harberger-registry-donor",
+                    "token": "USDX",
+                    "before": 250,
+                    "after": 0,
+                    "delta": -250
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice calls register",
+            "caption": "alice calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 1,
+            "actor": "bob",
+            "action": "bob calls register",
+            "caption": "bob calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls setPrice",
+            "caption": "alice calls setPrice. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 3,
+            "actor": "carol",
+            "action": "carol buys 0 CURVE on the bonding curve",
+            "caption": "carol buys 0 CURVE on the bonding curve. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 4,
+            "actor": "carol",
+            "action": "carol calls foreclose",
+            "caption": "carol calls foreclose. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 5,
+            "actor": "alice",
+            "action": "alice calls withdrawTax",
+            "caption": "alice calls withdrawTax. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 6,
+            "actor": "mallory",
+            "action": "mallory sends an unsolicited 250 USDX transfer to harberger-registry",
+            "caption": "mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
             "accounted": 4,
             "unit": "invariants"
           }
@@ -27227,16 +27817,16 @@
     {
       "id": "break-wargame-vault-v1-amm-callback-redeposit",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "wargame-vault v1 — assets-backed walkthrough",
       "headline": "Deterministic walkthrough of break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1.",
       "tldr": "Replay of break-wargame-vault-v1-amm-callback-redeposit showing how wargame-vault v1 violates assets-backed.",
       "summary": "Deterministic walkthrough of break-wargame-vault-v1-amm-callback-redeposit demonstrating how wargame-vault v1 fails assets-backed.",
       "whatWentWrong": "This recorded walkthrough replays break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1 until the assets-backed invariant fails on-chain.",
       "rootCause": "A state transition in wargame-vault v1 violates the assets-backed invariant.",
-      "howPatched": "Still an open threat against wargame-vault v1; remediation requires enforcing assets-backed across every entry point.",
-      "fixSummary": "Open threat awaiting a hardened wargame-vault release.",
-      "severity": "critical",
+      "howPatched": "Fixed by patch-wargame-vault-v2, which updates wargame-vault so the same transaction sequence preserves every invariant.",
+      "fixSummary": "Closed by patch-wargame-vault-v2.",
+      "severity": "high",
       "lesson": "Verify every accounting invariant after each state transition, not only on happy-path flows.",
       "stepNotes": [
         "Replay the transaction trace to inspect how balances and storage diverge."
@@ -27437,13 +28027,83 @@
             "unit": "USDX"
           }
         ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "keeper",
+            "to": "wargame-vault",
+            "method": "open",
+            "args": [],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "keeper",
+                "to": "wargame-vault",
+                "method": "open",
+                "args": [],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "mallory",
+            "to": "wargame-vault",
+            "method": "depositGold",
+            "args": [
+              1,
+              0
+            ],
+            "ok": false,
+            "error": "reentrant call rejected",
+            "gasUsed": 40,
+            "diff": [],
+            "steps": [],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "keeper",
+            "action": "keeper calls open",
+            "caption": "keeper calls open. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 100000,
+            "accounted": 100000,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "mallory",
+            "action": "mallory calls depositGold",
+            "caption": "mallory calls depositGold. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 100000,
+            "accounted": 100000,
+            "unit": "USDX"
+          }
+        ]
       }
     }
   ],
   "summaryStats": {
-    "contracts": 25,
+    "contracts": 28,
     "exploits": 24,
-    "patched": 21,
-    "open": 3
+    "patched": 23,
+    "open": 1
   }
 }

@@ -18,6 +18,16 @@
 //   says whether it still stands; the sender of the transaction that first breaks
 //   the vault's 'prize-intact' invariant is recorded as its captor, for good.
 //   KEEPER_INTERVAL_MS (default 0, off) makes a keeper mine a block that often.
+//
+// MEV Searcher League (server/mev-arena.mjs):
+//   GET  /rpc/mempool        pending retail txs and searcher bundles, in the
+//                            order the next block will run them
+//   POST /rpc/bundle         { searcher, txs: [{ from, to, method, args, gasPrice }] }
+//                            queues an atomic, gas-ordered bundle for the next block
+//   GET  /rpc/mev-leaderboard per-searcher net USDX profit, landed/reverted bundles
+//   POST /rpc/advance and every keeper tick mine the block: queued bundles and the
+//   deterministic retail AMM flow run in gas-price order. Arena state is saved in
+//   chain-state.json under `mevArena`.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -26,6 +36,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createChain } from '../src/engine/chain.mjs';
 import { checkInvariants } from '../src/engine/invariants.mjs';
 import { contracts as manifestContracts } from '../src/data/manifest.mjs';
+import { createMevArena, ARENA_MAKER, ARENA_RETAIL } from './mev-arena.mjs';
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(MODULE_DIR, '..');
@@ -179,6 +190,9 @@ export async function createChainServer(opts = {}) {
   const breaches = Array.isArray(persisted?.breaches) ? persisted.breaches : [];
   const txCounts = persisted?.txCounts && typeof persisted.txCounts === 'object' ? { ...persisted.txCounts } : {};
   const wargame = { capturedBy: null, captureBlock: null, keeperTicks: 0, ...persisted?.wargame };
+  // Accounts the arena trades from; players cannot claim them or appear as them.
+  const ARENA_ACCOUNTS = new Set([ARENA_MAKER, ARENA_RETAIL]);
+  let arena = null;
 
   function persist() {
     writeJsonAtomic(stateFile, {
@@ -190,6 +204,7 @@ export async function createChainServer(opts = {}) {
       breaches,
       txCounts,
       wargame,
+      mevArena: arena ? arena.toJSON() : persisted?.mevArena ?? null,
     });
   }
 
@@ -203,8 +218,20 @@ export async function createChainServer(opts = {}) {
     if (!opened.ok) throw new Error(`failed to open ${WARGAME_VAULT}: ${opened.error}`);
   }
 
+  // The arena books bundle profit and runs retail flow; a bundle can reach the
+  // vault like any transaction, so each landed bundle is checked for a capture.
+  arena = createMevArena({
+    chain,
+    isDeployed: (id) => deployed.has(id),
+    persisted: persisted?.mevArena,
+    reservedAccounts: [WARGAME_VAULT],
+    onTx: (from) => {
+      if (detectCapture(from)) broadcast('capture', wargameStatus());
+    },
+  });
+
   // Ensure initial clean state file exists on fresh boot.
-  if (!persisted || seedVault) persist();
+  if (!persisted || seedVault || !persisted.mevArena) persist();
 
   const sseClients = new Set();
 
@@ -270,8 +297,10 @@ export async function createChainServer(opts = {}) {
       // players' transactions out of the history.
       chain.trace.pop();
       wargame.keeperTicks += 1;
+      const mined = arena.mineBlock();
       persist();
       broadcast('advance', clk);
+      if (mined.executed.some((e) => e.kind === 'bundle')) broadcast('mev', mined);
     } catch (err) {
       // An error thrown in a timer would end the process, and any player can cause
       // one by advancing the clock to its limit.
@@ -286,6 +315,7 @@ export async function createChainServer(opts = {}) {
       ...Object.keys(txCounts),
       ...Object.keys(chain.state.balances).filter((addr) => !contractIds.has(addr)),
     ]);
+    for (const acct of ARENA_ACCOUNTS) agentNames.delete(acct);
     const agents = [...agentNames].map((agent) => {
       const bal = chain.state.balances[agent] || {};
       const usdx = Number(bal.USDX || 0);
@@ -373,6 +403,37 @@ export async function createChainServer(opts = {}) {
       return;
     }
 
+    if (method === 'GET' && pathname === '/rpc/mempool') {
+      sendJson(res, 200, { ok: true, block: chain.block, now: chain.now, nextBlock: chain.block + 1, pending: arena.pending() });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/rpc/mev-leaderboard') {
+      sendJson(res, 200, { ok: true, block: chain.block, now: chain.now, leaderboard: arena.leaderboard(), recent: arena.recent(), stats: arena.stats() });
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/rpc/bundle') {
+      let body;
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        return;
+      }
+      let queued;
+      try {
+        queued = arena.submitBundle(body);
+      } catch (err) {
+        sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        return;
+      }
+      persist();
+      broadcast('bundle', queued);
+      sendJson(res, 202, { ok: true, ...queued, block: chain.block, now: chain.now });
+      return;
+    }
+
     if (method === 'GET' && pathname === '/rpc/wargame') {
       sendJson(res, 200, wargameStatus());
       return;
@@ -402,7 +463,7 @@ export async function createChainServer(opts = {}) {
         return;
       }
       const agent = typeof body.agent === 'string' ? body.agent.trim() : '';
-      if (!AGENT_RE.test(agent) || deployed.has(agent)) {
+      if (!AGENT_RE.test(agent) || deployed.has(agent) || ARENA_ACCOUNTS.has(agent)) {
         sendJson(res, 400, { ok: false, error: 'agent must be a valid non-contract account identifier' });
         return;
       }
@@ -459,6 +520,10 @@ export async function createChainServer(opts = {}) {
       // USDX into any other contract would win the game in one call.
       if (from === WARGAME_VAULT) {
         sendJson(res, 400, { ok: false, error: `${WARGAME_VAULT} cannot send transactions` });
+        return;
+      }
+      if (ARENA_ACCOUNTS.has(from)) {
+        sendJson(res, 400, { ok: false, error: `${from} is an arena account and cannot be used as a sender` });
         return;
       }
       if (!deployed.has(to)) {
@@ -568,9 +633,11 @@ export async function createChainServer(opts = {}) {
       }
       try {
         const clk = chain.advance(body.seconds);
+        const mined = arena.mineBlock();
         persist();
         broadcast('advance', clk);
-        sendJson(res, 200, { ok: true, ...clk });
+        if (mined.executed.some((e) => e.kind === 'bundle')) broadcast('mev', mined);
+        sendJson(res, 200, { ok: true, ...clk, mev: mined.executed, wargame: wargameStatus() });
       } catch (err) {
         sendJson(res, 400, { ok: false, error: err.message });
       }
