@@ -92,9 +92,10 @@ export const contracts = [
     "id": "flash-loan-router",
     "versions": [
       "v1",
-      "v2"
+      "v2",
+      "v3"
     ],
-    "latest": "v2",
+    "latest": "v3",
     "meta": {
       "title": "Flash-Loan Router",
       "summary": "Lends USDX inside one transaction to a callback receiver, which must repay the loan plus an integer fee before the transaction ends.",
@@ -172,6 +173,23 @@ export const contracts = [
       "summary": "Central limit order book matching GOLDX/USDX bids and asks in price-time priority with order expiry, IOC/FOK support, and exact integer escrow.",
       "category": "exchange",
       "dependsOn": []
+    }
+  },
+  {
+    "id": "milestone-payroll",
+    "versions": [
+      "v1"
+    ],
+    "latest": "v1",
+    "meta": {
+      "title": "Milestone Payroll",
+      "summary": "Composable payroll escrow: wages stream per-second through salary-stream while a completion bonus sits timelocked in timelock-vault, with price-oracle quotes for GOLDX-denominated offers.",
+      "category": "payments",
+      "dependsOn": [
+        "price-oracle",
+        "salary-stream",
+        "timelock-vault"
+      ]
     }
   },
   {
@@ -293,9 +311,10 @@ export const contracts = [
   {
     "id": "twap-dca-vault",
     "versions": [
-      "v1"
+      "v1",
+      "v2"
     ],
-    "latest": "v1",
+    "latest": "v2",
     "meta": {
       "title": "TWAP DCA Vault",
       "summary": "Composable DCA router that parks unspent USDX in share-vault, prices slices against twap-oracle, and executes slippage-guarded swaps on amm-swap.",
@@ -405,6 +424,12 @@ export const exploits = [
     "invariant": "assets-backed"
   },
   {
+    "id": "break-harberger-registry-v1-force-feed",
+    "contract": "harberger-registry",
+    "version": "v1",
+    "invariant": "pool-solvency"
+  },
+  {
     "id": "break-lending-pool-v2-self-supply",
     "contract": "lending-pool",
     "version": "v2",
@@ -487,6 +512,12 @@ export const exploits = [
     "contract": "twap-dca-vault",
     "version": "v1",
     "invariant": "parked-shares-backed"
+  },
+  {
+    "id": "break-wargame-vault-v1-amm-callback-redeposit",
+    "contract": "wargame-vault",
+    "version": "v1",
+    "invariant": "assets-backed"
   }
 ];
 
@@ -520,6 +551,12 @@ export const patches = [
     "exploit": "break-flash-loan-router-v1",
     "contract": "flash-loan-router",
     "version": "v2"
+  },
+  {
+    "id": "patch-flash-loan-router-v3",
+    "exploit": "break-flash-loan-router-v2-captured-ctx-pull",
+    "contract": "flash-loan-router",
+    "version": "v3"
   },
   {
     "id": "patch-governance-treasury-v3",
@@ -604,5 +641,11 @@ export const patches = [
     "exploit": "break-timelock-vault-v2-inherited-key",
     "contract": "timelock-vault",
     "version": "v3"
+  },
+  {
+    "id": "patch-twap-dca-vault-v2",
+    "exploit": "break-twap-dca-vault-v1-oracle-pull",
+    "contract": "twap-dca-vault",
+    "version": "v2"
   }
 ];

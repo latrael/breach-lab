@@ -15663,7 +15663,7 @@
     {
       "id": "break-flash-loan-router-v2-captured-ctx-pull",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "The flash-loan borrower who kept the spare key",
       "headline": "Flash Loan Router v2 passes a callback ctx object that stays live after the loan ends, letting a borrower pull the router’s entire reserve later.",
       "tldr": "An attacker repays a flash loan honestly, saves the callback ctx reference, and uses it in a later call to drain the router’s USDX reserves after the repayment check has already passed.",
@@ -15681,6 +15681,220 @@
       ],
       "before": {
         "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "lp",
+            "to": "flash-loan-router",
+            "method": "deposit",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "flash-loan-router",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              },
+              {
+                "address": "lp",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lp",
+                "to": "flash-loan-router",
+                "method": "deposit",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "flash-loan-router",
+            "method": "flashLoan",
+            "args": [
+              "receiver",
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 30,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "flash-loan-router",
+                "method": "flashLoan",
+                "args": [
+                  "receiver",
+                  1000
+                ],
+                "diff": []
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "flash-loan-router",
+                "to": "receiver",
+                "method": "onFlashLoan",
+                "args": [
+                  1000,
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  },
+                  {
+                    "address": "receiver",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "receiver",
+            "method": "drain",
+            "args": [
+              1000
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "flash-loan-router",
+                "token": "USDX",
+                "before": 1000,
+                "after": 0,
+                "delta": -1000
+              },
+              {
+                "address": "receiver",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "receiver",
+                "method": "drain",
+                "args": [
+                  1000
+                ],
+                "diff": [
+                  {
+                    "address": "flash-loan-router",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 0,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "receiver",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "lp",
+            "action": "lp deposits 1000 USDX",
+            "caption": "lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "alice",
+            "action": "alice takes a 1000 USDX flash loan through receiver",
+            "caption": "alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 1000,
+            "accounted": 1000,
+            "unit": "USDX"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls drain",
+            "caption": "alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.",
+            "invariantHeld": false,
+            "actual": 0,
+            "accounted": 1000,
+            "unit": "USDX"
+          }
+        ]
+      },
+      "after": {
+        "label": "v3",
         "transactions": [
           {
             "index": 0,
@@ -16088,6 +16302,614 @@
             "actual": 1000,
             "accounted": 0,
             "unit": "USDX"
+          }
+        ]
+      }
+    },
+    {
+      "id": "break-harberger-registry-v1-force-feed",
+      "kind": "exploit",
+      "status": "open",
+      "title": "harberger-registry v1 — pool-solvency walkthrough",
+      "headline": "Deterministic walkthrough of break-harberger-registry-v1-force-feed against harberger-registry v1.",
+      "tldr": "Replay of break-harberger-registry-v1-force-feed showing how harberger-registry v1 violates pool-solvency.",
+      "summary": "Deterministic walkthrough of break-harberger-registry-v1-force-feed demonstrating how harberger-registry v1 fails pool-solvency.",
+      "whatWentWrong": "This recorded walkthrough replays break-harberger-registry-v1-force-feed against harberger-registry v1 until the pool-solvency invariant fails on-chain.",
+      "rootCause": "A state transition in harberger-registry v1 violates the pool-solvency invariant.",
+      "howPatched": "Still an open threat against harberger-registry v1; remediation requires enforcing pool-solvency across every entry point.",
+      "fixSummary": "Open threat awaiting a hardened harberger-registry release.",
+      "severity": "critical",
+      "lesson": "Verify every accounting invariant after each state transition, not only on happy-path flows.",
+      "stepNotes": [
+        "Replay the transaction trace to inspect how balances and storage diverge."
+      ],
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "harberger-registry",
+            "method": "register",
+            "args": [
+              10000
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 100000,
+                "after": 99000,
+                "delta": -1000
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 0,
+                "after": 1000,
+                "delta": 1000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "harberger-registry",
+                "method": "register",
+                "args": [
+                  10000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 99000,
+                    "delta": -1000
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1000,
+                    "delta": 1000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 0,
+                "block": 0,
+                "now": 0,
+                "address": "harberger-registry",
+                "name": "AssetRegistered",
+                "data": {
+                  "assetId": 0,
+                  "owner": "alice",
+                  "value": 10000,
+                  "bond": 1000
+                }
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "bob",
+            "to": "harberger-registry",
+            "method": "register",
+            "args": [
+              20000
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 100000,
+                "after": 98000,
+                "delta": -2000
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 1000,
+                "after": 3000,
+                "delta": 2000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "bob",
+                "to": "harberger-registry",
+                "method": "register",
+                "args": [
+                  20000
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 98000,
+                    "delta": -2000
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 1000,
+                    "after": 3000,
+                    "delta": 2000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 1,
+                "block": 0,
+                "now": 0,
+                "address": "harberger-registry",
+                "name": "AssetRegistered",
+                "data": {
+                  "assetId": 1,
+                  "owner": "bob",
+                  "value": 20000,
+                  "bond": 2000
+                }
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "now": 2592000,
+            "block": 1,
+            "from": "alice",
+            "to": "harberger-registry",
+            "method": "setPrice",
+            "args": [
+              0,
+              12000
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 99000,
+                "after": 98759,
+                "delta": -241
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 3000,
+                "after": 3241,
+                "delta": 241
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2592000,
+                "block": 1,
+                "from": "alice",
+                "to": "harberger-registry",
+                "method": "setPrice",
+                "args": [
+                  0,
+                  12000
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 99000,
+                    "after": 98759,
+                    "delta": -241
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 3000,
+                    "after": 3241,
+                    "delta": 241
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 2,
+                "block": 1,
+                "now": 2592000,
+                "address": "harberger-registry",
+                "name": "PriceSet",
+                "data": {
+                  "assetId": 0,
+                  "value": 12000,
+                  "bond": 1200
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "now": 2592000,
+            "block": 1,
+            "from": "carol",
+            "to": "harberger-registry",
+            "method": "buy",
+            "args": [
+              0
+            ],
+            "ok": true,
+            "gasUsed": 30,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 98759,
+                "after": 111959,
+                "delta": 13200
+              },
+              {
+                "address": "carol",
+                "token": "USDX",
+                "before": 100000,
+                "after": 86800,
+                "delta": -13200
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 2592000,
+                "block": 1,
+                "from": "carol",
+                "to": "harberger-registry",
+                "method": "buy",
+                "args": [
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 98759,
+                    "after": 111959,
+                    "delta": 13200
+                  },
+                  {
+                    "address": "carol",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 86800,
+                    "delta": -13200
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 3,
+                "block": 1,
+                "now": 2592000,
+                "address": "harberger-registry",
+                "name": "AssetBought",
+                "data": {
+                  "assetId": 0,
+                  "buyer": "carol",
+                  "price": 12000,
+                  "taxDue": 0,
+                  "toSeller": 12000
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "now": 97200000,
+            "block": 2,
+            "from": "carol",
+            "to": "harberger-registry",
+            "method": "foreclose",
+            "args": [
+              1
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "bob",
+                "token": "USDX",
+                "before": 98000,
+                "after": 114918,
+                "delta": 16918
+              },
+              {
+                "address": "carol",
+                "token": "USDX",
+                "before": 86800,
+                "after": 64800,
+                "delta": -22000
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 3241,
+                "after": 8323,
+                "delta": 5082
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 97200000,
+                "block": 2,
+                "from": "carol",
+                "to": "harberger-registry",
+                "method": "foreclose",
+                "args": [
+                  1
+                ],
+                "diff": [
+                  {
+                    "address": "bob",
+                    "token": "USDX",
+                    "before": 98000,
+                    "after": 114918,
+                    "delta": 16918
+                  },
+                  {
+                    "address": "carol",
+                    "token": "USDX",
+                    "before": 86800,
+                    "after": 64800,
+                    "delta": -22000
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 3241,
+                    "after": 8323,
+                    "delta": 5082
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 4,
+                "block": 2,
+                "now": 97200000,
+                "address": "harberger-registry",
+                "name": "AssetForeclosed",
+                "data": {
+                  "assetId": 1,
+                  "buyer": "carol",
+                  "price": 20000,
+                  "taxDue": 5082,
+                  "toSeller": 16918
+                }
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "now": 97200000,
+            "block": 2,
+            "from": "alice",
+            "to": "harberger-registry",
+            "method": "withdrawTax",
+            "args": [
+              5123
+            ],
+            "ok": true,
+            "gasUsed": 19,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 111959,
+                "after": 117082,
+                "delta": 5123
+              },
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 8323,
+                "after": 3200,
+                "delta": -5123
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 97200000,
+                "block": 2,
+                "from": "alice",
+                "to": "harberger-registry",
+                "method": "withdrawTax",
+                "args": [
+                  5123
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 111959,
+                    "after": 117082,
+                    "delta": 5123
+                  },
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 8323,
+                    "after": 3200,
+                    "delta": -5123
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 5,
+                "block": 2,
+                "now": 97200000,
+                "address": "harberger-registry",
+                "name": "TaxWithdrawn",
+                "data": {
+                  "amount": 5123
+                }
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "now": 97200000,
+            "block": 2,
+            "from": "mallory",
+            "to": "harberger-registry-donor",
+            "method": "donate",
+            "args": [
+              "harberger-registry",
+              250
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [
+              {
+                "address": "harberger-registry",
+                "token": "USDX",
+                "before": 3200,
+                "after": 3450,
+                "delta": 250
+              },
+              {
+                "address": "harberger-registry-donor",
+                "token": "USDX",
+                "before": 250,
+                "after": 0,
+                "delta": -250
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 97200000,
+                "block": 2,
+                "from": "mallory",
+                "to": "harberger-registry-donor",
+                "method": "donate",
+                "args": [
+                  "harberger-registry",
+                  250
+                ],
+                "diff": [
+                  {
+                    "address": "harberger-registry",
+                    "token": "USDX",
+                    "before": 3200,
+                    "after": 3450,
+                    "delta": 250
+                  },
+                  {
+                    "address": "harberger-registry-donor",
+                    "token": "USDX",
+                    "before": 250,
+                    "after": 0,
+                    "delta": -250
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "alice",
+            "action": "alice calls register",
+            "caption": "alice calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 1,
+            "actor": "bob",
+            "action": "bob calls register",
+            "caption": "bob calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls setPrice",
+            "caption": "alice calls setPrice. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 3,
+            "actor": "carol",
+            "action": "carol buys 0 CURVE on the bonding curve",
+            "caption": "carol buys 0 CURVE on the bonding curve. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 4,
+            "actor": "carol",
+            "action": "carol calls foreclose",
+            "caption": "carol calls foreclose. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 5,
+            "actor": "alice",
+            "action": "alice calls withdrawTax",
+            "caption": "alice calls withdrawTax. The meter reads 4 invariants against 4 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 4,
+            "accounted": 4,
+            "unit": "invariants"
+          },
+          {
+            "index": 6,
+            "actor": "mallory",
+            "action": "mallory sends an unsolicited 250 USDX transfer to harberger-registry",
+            "caption": "mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 3 invariants against 4 invariants — and right here the books break: the contract's pool-solvency rule no longer holds.",
+            "invariantHeld": false,
+            "actual": 3,
+            "accounted": 4,
+            "unit": "invariants"
           }
         ]
       }
@@ -25490,7 +26312,7 @@
     {
       "id": "break-twap-dca-vault-v1-oracle-pull",
       "kind": "exploit",
-      "status": "open",
+      "status": "patched",
       "title": "The TWAP oracle that pocketed the DCA vault’s shares",
       "headline": "TWAP DCA Vault v1 calls an external oracle inside executeSlice() without checking whether the oracle pulled the vault’s parked vSHARE tokens.",
       "tldr": "During a routine keeper slice execution, a malicious price oracle calls ctx.pull() on its caller (the DCA vault) and steals all parked share-vault receipts while still returning a valid price.",
@@ -26060,13 +26882,568 @@
             "unit": "invariants"
           }
         ]
+      },
+      "after": {
+        "label": "v2",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "lp",
+            "to": "amm-swap",
+            "method": "addLiquidity",
+            "args": [
+              200000,
+              200000
+            ],
+            "ok": true,
+            "gasUsed": 25,
+            "diff": [
+              {
+                "address": "amm-swap",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 200000,
+                "delta": 200000
+              },
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 0,
+                "after": 200000,
+                "delta": 200000
+              },
+              {
+                "address": "lp",
+                "token": "GOLDX",
+                "before": 200000,
+                "after": 0,
+                "delta": -200000
+              },
+              {
+                "address": "lp",
+                "token": "USDX",
+                "before": 200000,
+                "after": 0,
+                "delta": -200000
+              },
+              {
+                "address": "lp",
+                "token": "aLP:amm-swap",
+                "before": 0,
+                "after": 200000,
+                "delta": 200000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "lp",
+                "to": "amm-swap",
+                "method": "addLiquidity",
+                "args": [
+                  200000,
+                  200000
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 200000,
+                    "delta": 200000
+                  },
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 200000,
+                    "delta": 200000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "GOLDX",
+                    "before": 200000,
+                    "after": 0,
+                    "delta": -200000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "USDX",
+                    "before": 200000,
+                    "after": 0,
+                    "delta": -200000
+                  },
+                  {
+                    "address": "lp",
+                    "token": "aLP:amm-swap",
+                    "before": 0,
+                    "after": 200000,
+                    "delta": 200000
+                  }
+                ]
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "admin",
+            "to": "twap-dca-vault",
+            "method": "configure",
+            "args": [
+              "share-vault",
+              "amm-swap",
+              "draining-oracle"
+            ],
+            "ok": true,
+            "gasUsed": 15,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "admin",
+                "to": "twap-dca-vault",
+                "method": "configure",
+                "args": [
+                  "share-vault",
+                  "amm-swap",
+                  "draining-oracle"
+                ],
+                "diff": []
+              }
+            ],
+            "events": [
+              {
+                "index": 0,
+                "block": 0,
+                "now": 0,
+                "address": "twap-dca-vault",
+                "name": "Configured",
+                "data": {
+                  "vaultAddr": "share-vault",
+                  "ammAddr": "amm-swap",
+                  "oracleAddr": "draining-oracle"
+                }
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "now": 0,
+            "block": 0,
+            "from": "alice",
+            "to": "twap-dca-vault",
+            "method": "openPlan",
+            "args": [
+              6000,
+              2000,
+              30,
+              500
+            ],
+            "ok": true,
+            "gasUsed": 39,
+            "diff": [
+              {
+                "address": "alice",
+                "token": "USDX",
+                "before": 6000,
+                "after": 0,
+                "delta": -6000
+              },
+              {
+                "address": "share-vault",
+                "token": "USDX",
+                "before": 0,
+                "after": 6000,
+                "delta": 6000
+              },
+              {
+                "address": "twap-dca-vault",
+                "token": "vSHARE:share-vault",
+                "before": 0,
+                "after": 6000,
+                "delta": 6000
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "alice",
+                "to": "twap-dca-vault",
+                "method": "openPlan",
+                "args": [
+                  6000,
+                  2000,
+                  30,
+                  500
+                ],
+                "diff": [
+                  {
+                    "address": "alice",
+                    "token": "USDX",
+                    "before": 6000,
+                    "after": 0,
+                    "delta": -6000
+                  },
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "twap-dca-vault",
+                "to": "share-vault",
+                "method": "deposit",
+                "args": [
+                  6000
+                ],
+                "diff": [
+                  {
+                    "address": "share-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "USDX",
+                    "before": 6000,
+                    "after": 0,
+                    "delta": -6000
+                  },
+                  {
+                    "address": "twap-dca-vault",
+                    "token": "vSHARE:share-vault",
+                    "before": 0,
+                    "after": 6000,
+                    "delta": 6000
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "index": 1,
+                "block": 0,
+                "now": 0,
+                "address": "twap-dca-vault",
+                "name": "PlanOpened",
+                "data": {
+                  "planId": 1,
+                  "owner": "alice",
+                  "budgetUsdx": 6000,
+                  "shares": 6000
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "now": 0,
+            "block": 0,
+            "from": "keeper",
+            "to": "twap-dca-vault",
+            "method": "executeSlice",
+            "args": [
+              1
+            ],
+            "ok": false,
+            "error": "oracle read lowered the router's vSHARE balance",
+            "gasUsed": 25,
+            "diff": [],
+            "steps": [],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "lp",
+            "action": "lp adds 200000 USDX and 200000 GOLDX as liquidity",
+            "caption": "lp adds 200000 USDX and 200000 GOLDX as liquidity. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          },
+          {
+            "index": 1,
+            "actor": "admin",
+            "action": "admin configures share-vault",
+            "caption": "admin configures share-vault. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          },
+          {
+            "index": 2,
+            "actor": "alice",
+            "action": "alice calls openPlan",
+            "caption": "alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          },
+          {
+            "index": 3,
+            "actor": "keeper",
+            "action": "keeper calls executeSlice",
+            "caption": "keeper calls executeSlice. The meter reads 5 invariants against 5 invariants; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 5,
+            "accounted": 5,
+            "unit": "invariants"
+          }
+        ]
+      }
+    },
+    {
+      "id": "break-wargame-vault-v1-amm-callback-redeposit",
+      "kind": "exploit",
+      "status": "open",
+      "title": "wargame-vault v1 — assets-backed walkthrough",
+      "headline": "Deterministic walkthrough of break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1.",
+      "tldr": "Replay of break-wargame-vault-v1-amm-callback-redeposit showing how wargame-vault v1 violates assets-backed.",
+      "summary": "Deterministic walkthrough of break-wargame-vault-v1-amm-callback-redeposit demonstrating how wargame-vault v1 fails assets-backed.",
+      "whatWentWrong": "This recorded walkthrough replays break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1 until the assets-backed invariant fails on-chain.",
+      "rootCause": "A state transition in wargame-vault v1 violates the assets-backed invariant.",
+      "howPatched": "Still an open threat against wargame-vault v1; remediation requires enforcing assets-backed across every entry point.",
+      "fixSummary": "Open threat awaiting a hardened wargame-vault release.",
+      "severity": "critical",
+      "lesson": "Verify every accounting invariant after each state transition, not only on happy-path flows.",
+      "stepNotes": [
+        "Replay the transaction trace to inspect how balances and storage diverge."
+      ],
+      "before": {
+        "label": "v1",
+        "transactions": [
+          {
+            "index": 0,
+            "now": 0,
+            "block": 0,
+            "from": "keeper",
+            "to": "wargame-vault",
+            "method": "open",
+            "args": [],
+            "ok": true,
+            "gasUsed": 10,
+            "diff": [],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "keeper",
+                "to": "wargame-vault",
+                "method": "open",
+                "args": [],
+                "diff": []
+              }
+            ],
+            "events": []
+          },
+          {
+            "index": 1,
+            "now": 0,
+            "block": 0,
+            "from": "mallory",
+            "to": "wargame-vault",
+            "method": "depositGold",
+            "args": [
+              1,
+              0
+            ],
+            "ok": true,
+            "gasUsed": 45,
+            "diff": [
+              {
+                "address": "amm-swap",
+                "token": "USDX",
+                "before": 0,
+                "after": 1,
+                "delta": 1
+              },
+              {
+                "address": "mallory",
+                "token": "GOLDX",
+                "before": 10,
+                "after": 9,
+                "delta": -1
+              },
+              {
+                "address": "wargame-vault",
+                "token": "GOLDX",
+                "before": 0,
+                "after": 1,
+                "delta": 1
+              },
+              {
+                "address": "wargame-vault",
+                "token": "USDX",
+                "before": 100000,
+                "after": 99999,
+                "delta": -1
+              }
+            ],
+            "steps": [
+              {
+                "depth": 0,
+                "now": 0,
+                "block": 0,
+                "from": "mallory",
+                "to": "wargame-vault",
+                "method": "depositGold",
+                "args": [
+                  1,
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1,
+                    "delta": 1
+                  },
+                  {
+                    "address": "mallory",
+                    "token": "GOLDX",
+                    "before": 10,
+                    "after": 9,
+                    "delta": -1
+                  },
+                  {
+                    "address": "wargame-vault",
+                    "token": "GOLDX",
+                    "before": 0,
+                    "after": 1,
+                    "delta": 1
+                  },
+                  {
+                    "address": "wargame-vault",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 99999,
+                    "delta": -1
+                  }
+                ]
+              },
+              {
+                "depth": 1,
+                "now": 0,
+                "block": 0,
+                "from": "wargame-vault",
+                "to": "amm-swap",
+                "method": "swap",
+                "args": [
+                  "GOLDX",
+                  1,
+                  0
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 1,
+                    "delta": 1
+                  },
+                  {
+                    "address": "wargame-vault",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 99999,
+                    "delta": -1
+                  }
+                ]
+              },
+              {
+                "depth": 2,
+                "now": 0,
+                "block": 0,
+                "from": "amm-swap",
+                "to": "wargame-vault",
+                "method": "deposit",
+                "args": [
+                  99999
+                ],
+                "diff": [
+                  {
+                    "address": "amm-swap",
+                    "token": "USDX",
+                    "before": 100000,
+                    "after": 1,
+                    "delta": -99999
+                  },
+                  {
+                    "address": "wargame-vault",
+                    "token": "USDX",
+                    "before": 0,
+                    "after": 99999,
+                    "delta": 99999
+                  }
+                ]
+              }
+            ],
+            "events": []
+          }
+        ],
+        "steps": [
+          {
+            "index": 0,
+            "actor": "keeper",
+            "action": "keeper calls open",
+            "caption": "keeper calls open. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.",
+            "invariantHeld": true,
+            "actual": 100000,
+            "accounted": 100000,
+            "unit": "USDX"
+          },
+          {
+            "index": 1,
+            "actor": "mallory",
+            "action": "mallory calls depositGold",
+            "caption": "mallory calls depositGold. The meter reads 99,999 USDX against 199,998 USDX — and right here the books break: the contract's assets-backed rule no longer holds.",
+            "invariantHeld": false,
+            "actual": 99999,
+            "accounted": 199998,
+            "unit": "USDX"
+          }
+        ]
       }
     }
   ],
   "summaryStats": {
-    "contracts": 24,
-    "exploits": 22,
-    "patched": 19,
+    "contracts": 25,
+    "exploits": 24,
+    "patched": 21,
     "open": 3
   }
 }

@@ -2,6 +2,10 @@
 // Plain browser+Node ESM, zero node:* imports, textContent-only DOM updates.
 // Fetches the live War Game status from the chain daemon (GET /rpc/wargame)
 // and renders a crisp editorial status card for active and captured states.
+// Below the card it mounts the Transaction Console (wargame-console.mjs), which
+// sends calls to the vault and refreshes this card after every receipt.
+
+import { renderWargameConsole } from './wargame-console.mjs';
 
 export const WARGAME_PATH = '/rpc/wargame';
 
@@ -76,12 +80,33 @@ function injectStyle(doc) {
   (doc.head ?? doc.documentElement).append(style);
 }
 
+// The console lives in its own node next to the card, so a refresh rebuilds the
+// card but keeps the console (and whatever the visitor typed) in place.
+function mountConsole(container, opts, doc, kept) {
+  if (opts.console === false) return;
+  if (kept) {
+    container.append(kept);
+    return;
+  }
+  const host = doc.createElement('div');
+  host.className = 'wg-console-host';
+  container.append(host);
+  renderWargameConsole(host, {
+    ...(opts.console && typeof opts.console === 'object' ? opts.console : {}),
+    rpcUrl: opts.rpcUrl,
+    fetchImpl: opts.fetchImpl,
+    onReceipt: () => (opts.data ? undefined : renderWargamePanel(container, opts)),
+  });
+}
+
 /**
- * Render the War Game status card into a container.
+ * Render the War Game status card, with the Transaction Console below it.
  * @param {Element} container
- * @param {object} [opts] - { rpcUrl, fetchImpl, data, onRefresh }
+ * @param {object} [opts] - { rpcUrl, fetchImpl, data, onRefresh, console }
  *   Pass `data` to render a known payload without fetching; otherwise the
- *   panel fetches GET {rpcUrl}/rpc/wargame on mount and on refresh.
+ *   panel fetches GET {rpcUrl}/rpc/wargame on mount, on refresh and after
+ *   each console receipt. `console: false` leaves the console out; an object
+ *   is passed on to renderWargameConsole (for example { from: 'alice' }).
  * @returns {Promise<object|null>} the rendered view model, or null when offline.
  */
 export async function renderWargamePanel(container, opts = {}) {
@@ -100,6 +125,7 @@ export async function renderWargamePanel(container, opts = {}) {
     return node;
   };
 
+  const keptConsole = container.querySelector?.(':scope > .wg-console-host') ?? null;
   container.replaceChildren();
   const panel = doc.createElement('section');
   panel.className = 'wargame-panel';
@@ -108,6 +134,7 @@ export async function renderWargamePanel(container, opts = {}) {
     add(panel, 'h3', 'wg-title', 'Capture-the-Vault War Game');
     add(panel, 'p', 'wg-hint', 'War Game status is unavailable — connect to a live chain daemon to see the vault.');
     container.append(panel);
+    mountConsole(container, opts, doc, keptConsole);
     return null;
   }
   const vm = formatWargameViewModel(data);
@@ -141,5 +168,6 @@ export async function renderWargamePanel(container, opts = {}) {
   });
   panel.append(refresh);
   container.append(panel);
+  mountConsole(container, opts, doc, keptConsole);
   return vm;
 }

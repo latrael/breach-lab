@@ -50,15 +50,19 @@ const CSS = `
  * @throws {TypeError} on a missing element or malformed vault data (nothing
  *   is changed in that case)
  */
+import { renderMevPanel } from './mev-panel.mjs';
+
 export function render(el, vaults) {
   const doc = assertElement(el);
   assertVaults(vaults);
   injectStyle(doc);
+  const mevSlot = doc.createElement('div');
   if (vaults.length === 0) {
-    el.replaceChildren(make(doc, 'p', 'bl-empty', 'No vaults deployed yet.'));
-    return;
+    el.replaceChildren(make(doc, 'p', 'bl-empty', 'No vaults deployed yet.'), mevSlot);
+  } else {
+    el.replaceChildren(...vaults.map((vault) => renderVault(doc, vault)), mevSlot);
   }
-  el.replaceChildren(...vaults.map((vault) => renderVault(doc, vault)));
+  renderMevPanel(mevSlot);
 }
 
 function renderVault(doc, vault) {

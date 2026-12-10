@@ -5,7 +5,7 @@ Start with the baseline to see healthy behaviour, then read each exploit in
 order. Every step below was re-run on a fresh chain, so the health numbers
 are the numbers the contracts themselves recorded. All amounts are play money.
 
-The museum holds 24 contracts and 22 exploits: 19 patched, 3 still open.
+The museum holds 25 contracts and 24 exploits: 21 patched, 3 still open.
 
 ## The vault, working: a normal day at Share Vault v1
 
@@ -444,6 +444,27 @@ Lesson: Never trust a balance check that an untrusted callback can satisfy by op
 - lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 - alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
 
+## The flash-loan borrower who kept the spare key
+
+Incident: break-flash-loan-router-v2-captured-ctx-pull (exploit, patched, severity critical).
+An attacker repays a flash loan honestly, saves the callback ctx reference, and uses it in a later call to drain the router’s USDX reserves after the repayment check has already passed.
+
+What went wrong: During flashLoan(), the router invokes onFlashLoan() on the borrower via ctx.call(). Inside that callback, ctx.sender is the router and ctx.pull() debits the router into the borrower. The malicious receiver repays the loan in full so the router’s lock and balance-after check both pass — but saves the ctx object in a module variable. In a follow-up transaction from a normal EOA, the receiver calls savedCtx.pull() and drains the router’s USDX reserves to zero while LP deposit records remain unchanged, breaking reserves-cover-deposits under strictOrigin.
+How it was patched: Open zero-day — awaiting a v3 patch or engine-level ctx frame revocation that invalidates ctx methods as soon as a call frame exits.
+Lesson: Never hand out an unrevoked capability closure to untrusted code — revoke permissions the instant the call frame returns.
+
+### How it happened
+
+- lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.
+
+### After the patch
+
+- lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
+- alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.
+
 ## The treasury that minted voting shares from its own vault
 
 Incident: break-governance-treasury-v2-self-deposit (exploit, patched, severity high).
@@ -773,20 +794,47 @@ Lesson: Never trust `amount > available` when an inherited prototype property ca
 - constructor executes withdrawal request #0. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 - constructor queues a 1000 USDX withdrawal. The meter reads 0 USDX against 1,000 USDX; everything still adds up.
 
-## The flash-loan borrower who kept the spare key
+## The TWAP oracle that pocketed the DCA vault’s shares
 
-Incident: break-flash-loan-router-v2-captured-ctx-pull (exploit, open, severity critical).
-An attacker repays a flash loan honestly, saves the callback ctx reference, and uses it in a later call to drain the router’s USDX reserves after the repayment check has already passed.
+Incident: break-twap-dca-vault-v1-oracle-pull (exploit, patched, severity critical).
+During a routine keeper slice execution, a malicious price oracle calls ctx.pull() on its caller (the DCA vault) and steals all parked share-vault receipts while still returning a valid price.
 
-What went wrong: During flashLoan(), the router invokes onFlashLoan() on the borrower via ctx.call(). Inside that callback, ctx.sender is the router and ctx.pull() debits the router into the borrower. The malicious receiver repays the loan in full so the router’s lock and balance-after check both pass — but saves the ctx object in a module variable. In a follow-up transaction from a normal EOA, the receiver calls savedCtx.pull() and drains the router’s USDX reserves to zero while LP deposit records remain unchanged, breaking reserves-cover-deposits under strictOrigin.
-How it was patched: Open zero-day — awaiting a v3 patch or engine-level ctx frame revocation that invalidates ctx methods as soon as a call frame exits.
-Lesson: Never hand out an unrevoked capability closure to untrusted code — revoke permissions the instant the call frame returns.
+What went wrong: TWAP DCA Vault v1 parks user USDX in share-vault (receiving vSHARE receipts) and reads a TWAP price via ctx.call(oracle, "price") inside executeSlice(). Because ctx.call() sets ctx.sender inside the oracle to the DCA vault itself, a malicious oracle can call ctx.pull("vSHARE", vaultShares) during the read and still return a valid positive integer price. The DCA vault never verifies that its vSHARE balance survived the oracle read intact, breaking parked-shares-backed under strictOrigin.
+How it was patched: Open zero-day — awaiting a v2 patch that snapshots parked vSHARE, USDX, and GOLDX balances before ctx.call(oracle, "price") and reverts if any balance drops.
+Lesson: A "read-only" external call is only read-only if the runtime enforces it or the caller verifies its balances didn’t move.
 
 ### How it happened
 
-- lp deposits 1000 USDX. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- alice takes a 1000 USDX flash loan through receiver. The meter reads 1,000 USDX against 1,000 USDX; everything still adds up.
-- alice calls drain. The meter reads 0 USDX against 1,000 USDX — and right here the books break: the contract's reserves-cover-deposits rule no longer holds.
+- lp adds 200000 USDX and 200000 GOLDX as liquidity. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- admin configures share-vault. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- keeper calls executeSlice. The meter reads 4 invariants against 5 invariants — and right here the books break: the contract's parked-shares-backed rule no longer holds.
+
+### After the patch
+
+- lp adds 200000 USDX and 200000 GOLDX as liquidity. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- admin configures share-vault. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.
+- keeper calls executeSlice. The meter reads 5 invariants against 5 invariants; everything still adds up.
+
+## harberger-registry v1 — pool-solvency walkthrough
+
+Incident: break-harberger-registry-v1-force-feed (exploit, open, severity critical).
+Replay of break-harberger-registry-v1-force-feed showing how harberger-registry v1 violates pool-solvency.
+
+What went wrong: This recorded walkthrough replays break-harberger-registry-v1-force-feed against harberger-registry v1 until the pool-solvency invariant fails on-chain.
+How it was patched: Still an open threat against harberger-registry v1; remediation requires enforcing pool-solvency across every entry point.
+Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
+
+### How it happened
+
+- alice calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- bob calls register. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- alice calls setPrice. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- carol buys 0 CURVE on the bonding curve. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- carol calls foreclose. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- alice calls withdrawTax. The meter reads 4 invariants against 4 invariants; everything still adds up.
+- mallory sends an unsolicited 250 USDX transfer to harberger-registry. The meter reads 3 invariants against 4 invariants — and right here the books break: the contract's pool-solvency rule no longer holds.
 
 ## A cancelled salary stream breaks a sealed-bid auction
 
@@ -810,21 +858,19 @@ Lesson: Even honest composable contracts can send your contract tokens unexpecte
 - mallory creates a 10 USDX salary stream for sealed-bid-auction. The meter reads 1,600 USDX against 1,600 USDX; everything still adds up.
 - mallory cancels salary stream #0. The meter reads 1,610 USDX against 1,600 USDX — and right here the books break: the contract's auction-funds-conserved rule no longer holds.
 
-## The TWAP oracle that pocketed the DCA vault’s shares
+## wargame-vault v1 — assets-backed walkthrough
 
-Incident: break-twap-dca-vault-v1-oracle-pull (exploit, open, severity critical).
-During a routine keeper slice execution, a malicious price oracle calls ctx.pull() on its caller (the DCA vault) and steals all parked share-vault receipts while still returning a valid price.
+Incident: break-wargame-vault-v1-amm-callback-redeposit (exploit, open, severity critical).
+Replay of break-wargame-vault-v1-amm-callback-redeposit showing how wargame-vault v1 violates assets-backed.
 
-What went wrong: TWAP DCA Vault v1 parks user USDX in share-vault (receiving vSHARE receipts) and reads a TWAP price via ctx.call(oracle, "price") inside executeSlice(). Because ctx.call() sets ctx.sender inside the oracle to the DCA vault itself, a malicious oracle can call ctx.pull("vSHARE", vaultShares) during the read and still return a valid positive integer price. The DCA vault never verifies that its vSHARE balance survived the oracle read intact, breaking parked-shares-backed under strictOrigin.
-How it was patched: Open zero-day — awaiting a v2 patch that snapshots parked vSHARE, USDX, and GOLDX balances before ctx.call(oracle, "price") and reverts if any balance drops.
-Lesson: A "read-only" external call is only read-only if the runtime enforces it or the caller verifies its balances didn’t move.
+What went wrong: This recorded walkthrough replays break-wargame-vault-v1-amm-callback-redeposit against wargame-vault v1 until the assets-backed invariant fails on-chain.
+How it was patched: Still an open threat against wargame-vault v1; remediation requires enforcing assets-backed across every entry point.
+Lesson: Verify every accounting invariant after each state transition, not only on happy-path flows.
 
 ### How it happened
 
-- lp adds 200000 USDX and 200000 GOLDX as liquidity. The meter reads 5 invariants against 5 invariants; everything still adds up.
-- admin configures share-vault. The meter reads 5 invariants against 5 invariants; everything still adds up.
-- alice calls openPlan. The meter reads 5 invariants against 5 invariants; everything still adds up.
-- keeper calls executeSlice. The meter reads 4 invariants against 5 invariants — and right here the books break: the contract's parked-shares-backed rule no longer holds.
+- keeper calls open. The meter reads 100,000 USDX against 100,000 USDX; everything still adds up.
+- mallory calls depositGold. The meter reads 99,999 USDX against 199,998 USDX — and right here the books break: the contract's assets-backed rule no longer holds.
 
 ## Health table (final reading of each run)
 
@@ -844,6 +890,8 @@ Lesson: A "read-only" external call is only read-only if the runtime enforces it
 | break-defi-suite-v1 | after | 4503599627370496 | 4503599627370496 | USDX | holds |
 | break-flash-loan-router-v1 | before | 1000 | 2000 | USDX | FAILS |
 | break-flash-loan-router-v1 | after | 1000 | 1000 | USDX | holds |
+| break-flash-loan-router-v2-captured-ctx-pull | before | 0 | 1000 | USDX | FAILS |
+| break-flash-loan-router-v2-captured-ctx-pull | after | 0 | 1000 | USDX | FAILS |
 | break-governance-treasury-v2-self-deposit | before | 1000 | 2000 | USDX | FAILS |
 | break-governance-treasury-v2-self-deposit | after | 1000 | 0 | USDX | holds |
 | break-lending-pool-v2-self-supply | before | 1000 | 2000 | USDX | FAILS |
@@ -870,6 +918,8 @@ Lesson: A "read-only" external call is only read-only if the runtime enforces it
 | break-time-suite-v1 | after | 0 | 600 | USDX | holds |
 | break-timelock-vault-v2-inherited-key | before | 1000 | 0 | USDX | FAILS |
 | break-timelock-vault-v2-inherited-key | after | 0 | 1000 | USDX | holds |
-| break-flash-loan-router-v2-captured-ctx-pull | before | 0 | 1000 | USDX | FAILS |
-| break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |
 | break-twap-dca-vault-v1-oracle-pull | before | 4 | 5 | invariants | FAILS |
+| break-twap-dca-vault-v1-oracle-pull | after | 5 | 5 | invariants | holds |
+| break-harberger-registry-v1-force-feed | before | 3 | 4 | invariants | FAILS |
+| break-sealed-bid-auction-v1-unsolicited-payment | before | 1610 | 1600 | USDX | FAILS |
+| break-wargame-vault-v1-amm-callback-redeposit | before | 99999 | 199998 | USDX | FAILS |

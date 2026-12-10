@@ -18,6 +18,7 @@ let summaryStats = { contracts: 0, exploits: 0, patched: 0, open: 0 };
 let incidents = [];
 import { contracts, exploits as manifestExploits, patches as manifestPatches } from '../data/manifest.mjs';
 import { renderSurvivorLeaderboard } from './survivor-leaderboard.mjs';
+import { renderDependencyGraph } from './dependency-graph.mjs';
 import { timeline } from '../data/museum.mjs';
 import { createChain } from '../engine/chain.mjs';
 import { checkInvariants } from '../engine/invariants.mjs';
@@ -1418,6 +1419,21 @@ function drawIndexViews(doc, ctx) {
   }));
   const lbMount = doc.querySelector('[data-body="survivor-leaderboard"]') ?? doc.createElement('div');
   safely(lbMount, 'Survivor leaderboard', () => renderSurvivorLeaderboard(lbMount, { contracts, exploits: manifestExploits, patches: manifestPatches }));
+  let depMount = doc.querySelector('[data-body="dependency-graph"]');
+  if (!depMount) {
+    const dirParent = doc.querySelector('[data-panel="protocols"]')
+      ?? doc.querySelector('[data-body="directory"]')?.parentElement
+      ?? doc.querySelector('[data-body="directory"]');
+    if (dirParent && typeof doc.createElement === 'function') {
+      depMount = doc.createElement('div');
+      depMount.setAttribute('data-body', 'dependency-graph');
+      depMount.style.cssText = 'margin:20px 0;';
+      dirParent.appendChild(depMount);
+    } else {
+      depMount = doc.createElement('div');
+    }
+  }
+  safely(depMount, 'Protocol dependency graph', () => renderDependencyGraph(depMount, { contracts, exploits: manifestExploits, patches: manifestPatches }));
 }
 
 /**

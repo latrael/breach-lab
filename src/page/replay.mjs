@@ -17,12 +17,27 @@
 // disabled button would drop focus and make automated clicks hang. Left and Right
 // arrow keys step too while focus is inside the view. All text goes through
 // textContent, so trace data cannot inject markup. Calling render again
-// replaces the old content. Plain ES module, no dependencies.
+// replaces the old content. Plain ES module; its only import is permalink.mjs.
+//
+// Permalinks: when trace.id is a non-empty string, the header carries a
+// .copy-link "Copy Link" button. It copies the page URL with the hash
+// '#exploits/<trace.id>?step=<n>' (n is the 0-based transaction on display,
+// see permalink.mjs) and confirms with an inline "Copied!" that clears after
+// two seconds. Without navigator.clipboard (plain http, older browsers) it
+// falls back to a hidden textarea and execCommand('copy'); if that fails too,
+// the link itself is shown so it can be selected by hand. A page opened at
+// such a hash starts the replay on that step when the id matches this trace.
 
+import { encodeWalkthroughHash, parseWalkthroughHash } from './permalink.mjs';
+
+const COPIED_MS = 2000;
 const STYLE_ID = 'bl-replay-style';
 const CSS = `
 .bl-replay { display: grid; gap: 0.75rem; }
 .bl-replay h2 { margin: 0; font-size: 1.1rem; }
+.bl-replay-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.bl-replay-head h2 { flex: 1 1 auto; }
+.bl-replay .copy-status { font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
 .bl-replay-controls { display: flex; align-items: center; gap: 0.75rem; }
 .bl-replay button { font: inherit; padding: 0.375rem 0.75rem; min-height: 2.25rem; border-radius: 6px;
   border: 1px solid var(--border, #d9d9d6); background: transparent; color: inherit; cursor: pointer; }
@@ -55,11 +70,15 @@ export function render(el, trace) {
   assertTrace(trace);
   injectStyle(doc);
   const txs = trace.transactions;
-  let at = 0;
+  const shareable = typeof trace.id === 'string' && trace.id !== '';
+  const linked = shareable ? parseWalkthroughHash(doc.defaultView?.location?.hash) : null;
+  let at = linked && linked.exhibitId === trace.id && linked.step < txs.length ? linked.step : 0;
 
   const root = make(doc, 'div', 'bl-replay');
   root.dataset.trace = trace.id;
-  const heading = make(doc, 'h2', null, trace.title);
+  const head = make(doc, 'div', 'bl-replay-head');
+  head.append(make(doc, 'h2', null, trace.title));
+  if (shareable) head.append(...copyLink(doc, () => encodeWalkthroughHash({ exhibitId: trace.id, step: at })));
   const prev = button(doc, 'prev', '← Prev', 'Previous transaction');
   const next = button(doc, 'next', 'Next →', 'Next transaction');
   const index = make(doc, 'span', 'step-index');
@@ -68,7 +87,7 @@ export function render(el, trace) {
   // The changing part is announced to screen readers when the user steps.
   const live = make(doc, 'div', 'bl-replay-live');
   live.setAttribute('aria-live', 'polite');
-  root.append(heading, controls, live);
+  root.append(head, controls, live);
 
   const show = () => {
     index.textContent = `${txs.length === 0 ? 0 : at + 1} / ${txs.length}`;
@@ -93,6 +112,52 @@ export function render(el, trace) {
 
   show();
   el.replaceChildren(root);
+}
+
+/**
+ * The inline status and the "Copy Link" button, status first so the button
+ * does not move when "Copied!" appears. link() is called on each click, so
+ * the copied hash always names the transaction on display.
+ */
+function copyLink(doc, link) {
+  const copy = button(doc, 'copy-link', 'Copy Link', 'Copy a link to this step');
+  const status = make(doc, 'span', 'copy-status');
+  status.setAttribute('role', 'status');
+  let timer = null;
+  copy.addEventListener('click', () => {
+    const win = doc.defaultView;
+    const url = (win?.location ? win.location.href.replace(/#.*$/, '') : '') + link();
+    const clipboard = win?.navigator?.clipboard;
+    const copied = typeof clipboard?.writeText === 'function'
+      ? clipboard.writeText(url).then(() => true, () => copyWithTextarea(doc, url))
+      : Promise.resolve(copyWithTextarea(doc, url));
+    copied.then((ok) => {
+      clearTimeout(timer);
+      // On failure show the link itself, so it can still be selected and copied.
+      status.textContent = ok ? 'Copied!' : url;
+      timer = ok ? setTimeout(() => { status.textContent = ''; }, COPIED_MS) : null;
+    });
+  });
+  return [status, copy];
+}
+
+/** Fallback without navigator.clipboard: copy through a hidden textarea. */
+function copyWithTextarea(doc, text) {
+  const focused = doc.activeElement;
+  const area = doc.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0;';
+  (doc.body ?? doc.documentElement).append(area);
+  area.select();
+  try {
+    return doc.execCommand('copy') === true;
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+    focused?.focus?.(); // keep keyboard focus on the button
+  }
 }
 
 /** The .step line, the .diff list and the internal call list of one transaction. */
